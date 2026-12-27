@@ -13,7 +13,7 @@ export function makeBidders(l,worth,mode){const m=M(l.car),rich=m.value>15e4;let
   const names=[...(rich?R:F)].sort(()=>Math.random()-.5),out=[];
   for(let i=0;i<Math.min(n,8);i++){const fan=m.tags.some(t=>['jdm','muscle','exotic','collector'].includes(t));
     const type=pick(fan?['bargain','dealer','private','enthusiast','enthusiast','aggressive']:['bargain','bargain','dealer','dealer','private','aggressive']),T=TYPES[type];
-    let f=rnd(T.lo,T.hi)*(mode==='sell'?1.04:1)*(l.yard==='enth'?rnd(1,1.16):1);const wild=chance(.07);if(wild)f*=rnd(1.08,1.3);   // sometimes they simply overpay
+    let f=rnd(T.lo,T.hi)*(mode==='sell'?1.04:1)*(l.yard==='enth'?rnd(1,1.16):1);if(l.starter&&mode!=='sell')f*=.82;const wild=!l.starter&&chance(.07);if(wild)f*=rnd(1.08,1.3);   // sometimes they simply overpay
     const nm=names[i%names.length],fem=rich?chance(.45):FEM.has(nm);
     out.push({name:rich?(chance(.2)?'Dr ':fem?'Ms ':'Mr ')+nm:nm,fem,look:nm+ri(1,9999),paddle:ri(101,489),type,max:worth*f,heat:1,out:false,wild})}return out}
 export function aiStep(A,next,step){const live=A.bidders.filter(b=>b!==A.leader&&!b.out);

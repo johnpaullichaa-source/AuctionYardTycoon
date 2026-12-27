@@ -10,7 +10,7 @@ import {fixList,total,valueAfter,reveal} from './easyfix.js';
 import {UPGRADES,GROUPS,COMPS} from './parts.js';
 const KEY='auction-yard-tycoon-v1';
 export const MODES={
-career:{name:'Career',cash:5e4,txt:'Start with $50,000 and build an automotive empire. No time limit.'},
+career:{name:'Career',cash:1e4,txt:'Start with $10,000 and build an automotive empire. No time limit.'},
 quick:{name:'Quick auction',cash:8e4,txt:'Eight lots, $80,000. Win cars for less than they are really worth.',lots:8},
 resto:{name:'Restoration challenge',cash:45e3,txt:'Buy one wreck, restore it to 85% or better and sell it within 60 days.',cars:1,days:60},
 profit:{name:'Profit challenge',cash:6e4,txt:'Three cars, 45 days. Make the biggest profit you can.',cars:3,days:45}};

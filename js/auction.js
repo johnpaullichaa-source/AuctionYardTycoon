@@ -7,7 +7,7 @@ import {M,compsOf,valueWith,trueValue,knownValue,avg} from './valuation.js';
 import {tx,newCost,auctionFee} from './finance.js';
 import {makeBidders,aiStep} from './ai.js';
 import {title} from './repair.js';
-import {goodUpTo} from './easyfix.js';
+import {stopAt,goodUpTo} from './easyfix.js';
 const easy=()=>true;
 const EDGE=.88; // simple game: rivals also price in what a car is worth once repaired
 export const YARDS={
@@ -38,12 +38,17 @@ export function makeLot(y,opt={}){const Y=YARDS[y]||YARDS.general,m=opt.model||p
   const start=roundTo(as*rnd(.42,.6),inc(as))||100;
   return{id:id(),yard:y,car:c,start,price:start,bids:0,ends:Date.now()+rnd(3.5,11)*6e4,insp:0,est:[roundTo(as*rnd(.88,.95),100),roundTo(as*rnd(1.05,1.14),100)],heat:rnd(.8,1.12),story:storyOf(c)}}
 const storyOf=c=>{const m=M(c);return pick(c.km<m.km*.6?['One careful owner. Mostly garaged.','Low kilometres, books included.']:avg(c,k=>c.app[k])<45?['Sold as is. Does not run on site.','Been in a paddock since winter.','Insurance write-off, repairable.']:['Ex-fleet, serviced on time.','Owner upgrading. Drives well, they say.','Deceased estate. No history supplied.','Trade-in the dealer did not want.','Starts and drives. Some warning lights.'])};
+// While money is tight, the city yard always has a few cars you can afford to buy and fix.
+function starter(){const S=G.S;if(S.mode!=='career'||S.cash>=3e4)return;const ok=l=>stopAt(l.car).g>=Math.max(100,l.price*1.3);
+  let have=S.lots.filter(l=>l.yard==='general'&&ok(l)).length;
+  for(let i=0;i<150&&have<3;i++){const l=makeLot('general',{model:pickModel(m=>YARDS.general.f(m)&&m.value<Math.max(9e3,S.cash))});if(!ok(l))continue;l.starter=true;   // rivals don't chase these as hard
+    const k=S.lots.findIndex(x=>x.yard==='general'&&!x.live&&!x.rare&&!ok(x));if(k<0)S.lots.push(l);else S.lots[k]=l;have++}}
 export function fillYards(){const S=G.S;for(const y in YARDS){if(!yardOpen(y))continue;const n=YARDS[y].n-S.lots.filter(l=>l.yard===y).length;for(let i=0;i<n;i++)S.lots.push(makeLot(y))}
-  if(S.fx.rare){S.fx.rare=false;const m=pick(MODELS.filter(m=>m.rarity>=2&&m.value<Math.max(6e4,S.cash*1.6)&&m.cls!==10));const y=m.exotic&&yardOpen('exotic')?'exotic':m.tags.includes('jdm')?'import':'general';const l=makeLot(y,{model:m});l.rare=true;S.lots.unshift(l);news(`Rare find: a ${title(l.car)} just rolled into ${YARDS[y].name}.`,'up')}}
+  if(S.fx.rare){S.fx.rare=false;const m=pick(MODELS.filter(m=>m.rarity>=2&&m.value<Math.max(6e4,S.cash*1.6)&&m.cls!==10));const y=m.exotic&&yardOpen('exotic')?'exotic':m.tags.includes('jdm')?'import':'general';const l=makeLot(y,{model:m});l.rare=true;S.lots.unshift(l);news(`Rare find: a ${title(l.car)} just rolled into ${YARDS[y].name}.`,'up')}starter()}
 export function rotate(){const S=G.S;S.lots=S.lots.filter(l=>chance(.35)&&yardOpen(l.yard));S.lots.forEach(l=>l.ends=Date.now()+rnd(3,10)*6e4);fillYards()}
 export function tickLots(now=Date.now()){const S=G.S;let ch=false; // pre-bids arrive while lots wait for the hammer
   for(const l of[...S.lots]){if(l.live||l.nt)continue;const as=l._as||(l._as=valueWith(l.car,k=>l.car.app[k]));
-    if(now>l.ends){S.lots=S.lots.filter(x=>x!==l);if(YARDS[l.yard]&&yardOpen(l.yard))S.lots.push(makeLot(l.yard));ch=true}
+    if(now>l.ends){S.lots=S.lots.filter(x=>x!==l);if(YARDS[l.yard]&&yardOpen(l.yard))S.lots.push(makeLot(l.yard));starter();ch=true}
     else if(chance(.02)&&l.price<as*.66*l.heat){l.price+=inc(l.price);l.bids++;ch=true}}return ch}
 // ---- inspections before bidding
 export const INSPECT=[{id:1,name:'Walk-around',base:90,p:.45,txt:'Quick look and a cold start'},{id:2,name:'Mechanical inspection',base:290,p:.8,txt:'Compression, scan tool and road test'},{id:3,name:'Specialist inspection',base:760,p:1,txt:'Everything checked on a hoist'}];
@@ -69,4 +74,4 @@ export function tickSale(A,dt){if(A.done)return null;let ev=null;A.t-=dt;A.next-
   if(A.t<=0){A.done=!A.leader?'passed':A.mode==='sell'?(A.price>=A.reserve?'sold':'reserve'):A.leader==='you'?'won':'lost';ev='hammer'}return ev}
 export function settle(A){const S=G.S,l=A.lot;S.lots=S.lots.filter(x=>x!==l);
   if(A.done==='won'){const c=l.car,fee=auctionFee(A.price);tx('purchase',-A.price,title(c));tx('fees',-fee,'Buyer fee: '+title(c));c.cost.purchase=A.price;c.cost.fee=fee;c.bought=S.day;S.cars.push(c);S.stats.bought++;news(`Bought the ${title(c)} for ${aud(A.price)}.`,'up');return c}
-  dropInspection(l);if(YARDS[l.yard]&&!l.nt)S.lots.push(makeLot(l.yard));return null}
+  dropInspection(l);if(YARDS[l.yard]&&!l.nt){S.lots.push(makeLot(l.yard));starter()}return null}
