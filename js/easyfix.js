@@ -34,7 +34,7 @@ export function outlook(c){const l=fixList(c),cost=total(l),val=valueAfter(c,l),
 // What you can tell from looking at a car: the outside and interior. The mechanicals seem fine until you scan it or own it.
 export const look=c=>k=>c.known[k]?c.comps[k]:EXTERNAL.includes(k)?c.app[k]:TUNE;
 export function estimate(c){const get=look(c),list=fixList(c,get);return{cost:total(list),val:valueAfter(c,list,get)}}
-export const hasScanner=()=>!!(up('scanner')||up('scout'));
+export const hasScanner=()=>G.S.mode!=='career'||!!(up('scanner')||up('scout'));
 export const unscanned=c=>Object.keys(c.comps).some(k=>!EXTERNAL.includes(k)&&!c.known[k]);
 export const scan=c=>{for(const k in c.comps)if(!EXTERNAL.includes(k)){c.known[k]=1;c.app[k]=c.comps[k]}};
 export const faults=c=>fixList(c,look(c)).filter(j=>['engine','cool','elec','gear','ride'].includes(j.id));

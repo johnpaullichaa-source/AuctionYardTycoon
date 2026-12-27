@@ -42,7 +42,7 @@ export function makeLot(y,opt={}){const Y=YARDS[y]||YARDS.general,m=opt.model||p
   return{id:id(),yard:y,car:c,start,price:start,bids:0,ends:Date.now()+rnd(3.5,11)*6e4,insp:0,est:[roundTo(as*rnd(.88,.95),100),roundTo(as*rnd(1.05,1.14),100)],heat:rnd(.8,1.12),story:storyOf(c)}}
 const storyOf=c=>{const m=M(c);return pick(c.km<m.km*.6?['One careful owner. Mostly garaged.','Low kilometres, books included.']:avg(c,k=>c.app[k])<45?['Sold as is. Does not run on site.','Been in a paddock since winter.','Insurance write-off, repairable.']:['Ex-fleet, serviced on time.','Owner upgrading. Drives well, they say.','Deceased estate. No history supplied.','Trade-in the dealer did not want.','Starts and drives. Some warning lights.'])};
 // While money is tight, the city yard always has a few cars you can afford to buy and fix.
-function starter(){const S=G.S;if(S.mode!=='career'||S.cash>=3e4)return;const ok=l=>stopAt(l.car).g>=Math.max(100,l.price*1.3);
+function starter(){const S=G.S;if(S.cash>=3e4)return;const ok=l=>stopAt(l.car).g>=Math.max(100,l.price*1.3);
   let have=S.lots.filter(l=>l.yard==='general'&&ok(l)).length;
   for(let i=0;i<150&&have<3;i++){const l=makeLot('general',{model:pickModel(m=>YARDS.general.f(m)&&m.value<Math.max(9e3,S.cash))});if(!ok(l))continue;l.starter=true;   // rivals don't chase these as hard
     const k=S.lots.findIndex(x=>x.yard==='general'&&!x.live&&!x.rare&&!ok(x));if(k<0)S.lots.push(l);else S.lots[k]=l;have++}}

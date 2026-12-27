@@ -11,14 +11,14 @@ import {UPGRADES,GROUPS,COMPS} from './parts.js';
 const KEY='auction-yard-tycoon-v1';
 export const MODES={
 career:{name:'Career',cash:1e4,txt:'Start with $10,000 and build an automotive empire. No time limit.'},
-quick:{name:'Quick auction',cash:8e4,txt:'Eight lots, $80,000. Win cars for less than they are really worth.',lots:8},
-resto:{name:'Restoration challenge',cash:45e3,txt:'Buy one wreck, restore it to 85% or better and sell it within 60 days.',cars:1,days:60},
-profit:{name:'Profit challenge',cash:6e4,txt:'Three cars, 45 days. Make the biggest profit you can.',cars:3,days:45}};
+bargain:{name:'Bargain hunt',cash:2e4,txt:'Start with $20,000, take on the regulars and sell five cars. Score is your total profit.',cars:5},
+rescue:{name:'Barn find rescue',cash:45e3,txt:'Buy one shed find, fix every last thing and sell it. Score is the profit on that car.',cars:1},
+race:{name:'$10k to $50k',cash:1e4,txt:'Turn $10,000 into $50,000 in as few cars as you can.',target:5e4}};
+// shed finds for the rescue challenge
+function wrecks(){while(G.S.lots.length<6){const l=makeLot('salvage',{mean:rnd(24,44)});l.barn=true;l.story='Found under a tarp in a shed. It has not moved in years.';G.S.lots.push(l)}}
 export function newGame(mode='career'){const o=G.S?.set;
-  G.S={v:1,mode,seed:ri(1,1e9),nextId:1,day:1,start:MODES[mode].cash,cash:MODES[mode].cash,loan:0,rep:mode==='profit'?80:0,cogs:0,cars:[],parts:[],orders:[],jobs:[],staff:[],hire:[],up:{},totals:{},ledger:[],lots:[],bought:{},contracts:[],sold:[],log:[],fx:{},stats:{sold:0,bought:0},worth:[],market:initMarket(),set:o||{sound:true,quality:'high'},over:null};
-  if(mode==='quick'){for(let i=0;i<8;i++){const l=makeLot(pick(['general','import','general']));l.nt=1;G.S.lots.push(l)}}
-  else if(mode==='resto'){for(let i=0;i<6;i++){const l=makeLot('salvage',{mean:rnd(24,44)});l.nt=1;G.S.lots.push(l)}}
-  else fillYards();
+  G.S={v:1,mode,seed:ri(1,1e9),nextId:1,day:1,start:MODES[mode].cash,cash:MODES[mode].cash,loan:0,rep:0,cogs:0,cars:[],parts:[],orders:[],jobs:[],staff:[],hire:[],up:{},totals:{},ledger:[],lots:[],bought:{},contracts:[],sold:[],log:[],fx:{},stats:{sold:0,bought:0},worth:[],market:initMarket(),set:o||{sound:true,quality:'high'},over:null};
+  if(mode==='rescue')wrecks();else fillYards();
   hirePool();news(mode==='career'?'Welcome to the yard. Buy something cheap, fix it well and sell it for more.':MODES[mode].txt);return G.S}
 const N='Barry,Suze,Tran,Mick,Olga,Dean,Fatima,Leroy,Kirra,Jono,Anika,Sal'.split(',');
 export function hirePool(){G.S.hire=[0,1,2].map(()=>{const skill=+rnd(.85,1.6).toFixed(2);return{id:id(),name:pick(N)+' '+pick('BCDFGHKLMPRSTW'.split(''))+'.',spec:pick(GROUPS),skill,wage:Math.round((120+skill*110)/10)*10}})}
@@ -33,33 +33,35 @@ export function nextDay(){const S=G.S;S.day++;
   workDay();
   tx('rent',-rent(),'Workshop rent and power',true);if(up('mechanic')&&!S.mechOff)tx('wages',-80,'Mechanic wages',true);const w=S.staff.reduce((a,s)=>a+s.wage,0);if(w)tx('wages',-w,'Staff wages',true);if(S.loan)tx('interest',-Math.ceil(S.loan*.0006),'Loan interest',true);
   for(const c of S.cars)if(c.rego&&S.day%30===0)c.rego--;
-  tickMarket();if(S.mode==='career'||S.mode==='profit')randomEvent();
+  tickMarket();if(S.mode==='career')randomEvent();
 
-  if(S.mode==='career'||S.mode==='profit')rotate();
+  if(S.mode==='rescue'){S.lots=S.lots.filter(()=>chance(.35));wrecks()}else rotate();
   S.contracts=S.contracts.filter(k=>k.until>=S.day);if(S.mode==='career'&&S.rep>=REP[2]&&S.contracts.length<3&&chance(.3)){newContract();news('A new customer contract is available.','up')}
   if(S.day%7===0)hirePool();
   S.worth.push(Math.round(S.cash-S.loan+S.cars.reduce((a,c)=>a+trueValue(c)*.92,0)));if(S.worth.length>120)S.worth.shift();
   checkEnd();save()}
-export function checkEnd(){const S=G.S;if(S.over)return;const m=MODES[S.mode];
-  if(S.mode==='quick'){if(!S.lots.length)finishMode()}
-  else if(S.mode==='resto'){if(S.sold.length||S.day>m.days||(!S.lots.length&&!S.cars.length))finishMode()}
-  else if(S.mode==='profit'){if(S.day>m.days||S.stats.bought>=3&&!S.cars.length)finishMode()}
+export function checkEnd(){const S=G.S;if(S.over)return;const m=MODES[S.mode],broke=S.cash<1500&&!S.cars.length&&!S.trophies?.length;
+  if(S.mode==='bargain'){if(S.stats.sold>=m.cars||broke)finishMode()}
+  else if(S.mode==='rescue'){if(S.stats.sold||broke)finishMode()}
+  else if(S.mode==='race'){if(S.cash-S.loan>=m.target||broke)finishMode()}
   else if(S.cash<500&&!S.cars.length&&!S.trophies?.length&&!S.parts.length&&!S.orders.length&&S.loan>=loanMax()-100)S.over={title:'The bank has called',txt:'No cash, no stock and no credit left. Every tycoon has a story like this.',score:pnl().net,medal:''}}
-export function finishMode(){const S=G.S;let score,txt,tiers;
-  if(S.mode==='quick'){score=Math.round(S.cars.reduce((a,c)=>{reveal(c);const l=fixList(c);return a+Math.max(trueValue(c),valueAfter(c,l)-total(l))-Object.values(c.cost).reduce((x,y)=>x+y,0)},0)+(S.totals.lost||0));txt=`You won ${S.cars.length} of 8 cars. Score is what they are worth fixed up, less the repairs and what you paid.`;tiers=[1e3,5e3,1e4]}
-  else if(S.mode==='quick'){score=Math.round(S.cars.reduce((a,c)=>a+trueValue(c)-Object.values(c.cost).reduce((x,y)=>x+y,0),0)+(S.totals.lost||0));txt=`You won ${S.cars.length} of 8 lots. Score is the true value of your cars, hidden faults included, less what you paid.`;tiers=[1e3,5e3,1e4]}
-  else if(S.mode==='resto'){const c=S.sold[0],q=S.fx.q||0;score=c&&q>=85?c.profit:0;txt=c?(q>=85?`Restored to ${Math.round(q)}% and sold for ${aud(c.price)}.`:`You sold it at ${Math.round(q)}% condition. The target was 85%.`):'You did not sell a restored car in time.';tiers=[1,4e3,9e3]}
-  else{score=pnl().net;txt=`${S.stats.sold} cars sold in ${Math.min(S.day,45)} days. Unsold stock does not count.`;tiers=[1,8e3,2e4]}
-  const medal=score>=tiers[2]?'Gold':score>=tiers[1]?'Silver':score>=tiers[0]?'Bronze':'';let best=score;try{const k=KEY+'-best-'+S.mode;best=Math.max(score,+(localStorage.getItem(k)??-1e12));localStorage.setItem(k,best)}catch{}
-  S.over={title:medal?medal+' medal':'No medal this time',txt,score,best,medal}}
+export function finishMode(){const S=G.S,m=MODES[S.mode],n=S.stats.sold;let score,txt,medal='',low=false,done=true;
+  const grade=(v,a,b,c)=>v>=c?'Gold':v>=b?'Silver':v>=a?'Bronze':'';
+  if(S.mode==='bargain'){score=pnl().net;done=n>=m.cars;txt=done?'Five cars sold.':`You ran out of money after ${n} sale${n===1?'':'s'}.`;medal=done?grade(score,5e3,15e3,3e4):''}
+  else if(S.mode==='rescue'){const c=S.sold[0];done=!!(c&&S.fx.perfect);score=done?c.profit:0;txt=done?`Brought back to life and sold for ${aud(c.price)}.`:c?'You sold it with work still to do. It had to be fixed completely.':'You ran out of money.';medal=done?grade(score,1,4e3,9e3):''}
+  else{low=true;done=S.cash-S.loan>=m.target;score=n;txt=done?`You reached ${aud(m.target)}.`:`You ran out of money before reaching ${aud(m.target)}.`;medal=done?(n<=15?'Gold':n<=25?'Silver':'Bronze'):''}
+  let best=null;try{const k=KEY+'-best-'+S.mode,old=localStorage.getItem(k);best=old===null?null:+old;if(done){best=best===null?score:(low?Math.min:Math.max)(score,best);localStorage.setItem(k,best)}}catch{}
+  S.over={title:medal?medal+' medal':'No medal this time',txt,score,best,medal,low}}
 export const bestOf=m=>{try{const v=localStorage.getItem(KEY+'-best-'+m);return v===null?null:+v}catch{return null}};
+export const scoreText=(mode,v)=>mode==='race'?`${v} car${v===1?'':'s'}`:aud(v);
 // ---- save system
 const pack=()=>JSON.stringify(G.S,(k,v)=>k==='_as'||k==='live'?undefined:v);
-export function save(){if(!G.S)return false;try{localStorage.setItem(KEY,pack());return true}catch{return false}}
-export function hasSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s?{day:s.day,cash:s.cash,mode:s.mode}:null}catch{return null}}
-const valid=s=>s&&s.v===1&&Array.isArray(s.cars)&&s.market&&typeof s.cash==='number';
+const slot=mode=>mode==='career'?KEY:KEY+'-challenge';
+export function save(){if(!G.S)return false;try{localStorage.setItem(slot(G.S.mode),pack());return true}catch{return false}}
+export function hasSave(ch){try{const s=JSON.parse(localStorage.getItem(ch?KEY+'-challenge':KEY));return s&&MODES[s.mode]&&!s.over?{day:s.day,cash:s.cash,mode:s.mode}:null}catch{return null}}
+const valid=s=>s&&s.v===1&&MODES[s.mode]&&Array.isArray(s.cars)&&s.market&&typeof s.cash==='number';
 function wake(s){G.S=s;s.lots.forEach(l=>{if(l.ends<Date.now()+6e4)l.ends=Date.now()+rnd(2,9)*6e4});return true}
-export function load(raw){try{const s=raw||JSON.parse(localStorage.getItem(KEY));return valid(s)?wake(s):false}catch{return false}}
-export const wipe=()=>{try{localStorage.removeItem(KEY)}catch{}};
+export function load(raw,ch){try{const s=raw||JSON.parse(localStorage.getItem(ch?KEY+'-challenge':KEY));return valid(s)?wake(s):false}catch{return false}}
+export const wipe=()=>{try{localStorage.removeItem(slot(G.S?.mode||'career'))}catch{}};
 export const exportCode=()=>btoa(unescape(encodeURIComponent(pack())));
 export function importCode(t){try{const j=decodeURIComponent(escape(atob(t.trim())));if(/[<>]/.test(j))return false;const s=JSON.parse(j);return valid(s)?wake(s):false}catch{return false}}
