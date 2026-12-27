@@ -7,6 +7,7 @@ import {M,compsOf,valueWith,trueValue,knownValue,avg} from './valuation.js';
 import {tx,newCost,auctionFee} from './finance.js';
 import {makeBidders,aiStep} from './ai.js';
 import {title} from './repair.js';
+import {barnFind} from './extras.js';
 import {stopAt,goodUpTo} from './easyfix.js';
 const easy=()=>true;
 const EDGE=.88; // simple game: rivals also price in what a car is worth once repaired
@@ -45,7 +46,7 @@ function starter(){const S=G.S;if(S.mode!=='career'||S.cash>=3e4)return;const ok
     const k=S.lots.findIndex(x=>x.yard==='general'&&!x.live&&!x.rare&&!ok(x));if(k<0)S.lots.push(l);else S.lots[k]=l;have++}}
 export function fillYards(){const S=G.S;for(const y in YARDS){if(!yardOpen(y))continue;const n=YARDS[y].n-S.lots.filter(l=>l.yard===y).length;for(let i=0;i<n;i++)S.lots.push(makeLot(y))}
   if(S.fx.rare){S.fx.rare=false;const m=pick(MODELS.filter(m=>m.rarity>=2&&m.value<Math.max(6e4,S.cash*1.6)&&m.cls!==10));const y=m.exotic&&yardOpen('exotic')?'exotic':m.tags.includes('jdm')?'import':'general';const l=makeLot(y,{model:m});l.rare=true;S.lots.unshift(l);news(`Rare find: a ${title(l.car)} just rolled into ${YARDS[y].name}.`,'up')}starter()}
-export function rotate(){const S=G.S;S.lots=S.lots.filter(l=>chance(.35)&&yardOpen(l.yard));S.lots.forEach(l=>l.ends=Date.now()+rnd(3,10)*6e4);fillYards()}
+export function rotate(){const S=G.S;S.lots=S.lots.filter(l=>chance(.35)&&yardOpen(l.yard));S.lots.forEach(l=>l.ends=Date.now()+rnd(3,10)*6e4);fillYards();barnFind()}
 export function tickLots(now=Date.now()){const S=G.S;let ch=false; // pre-bids arrive while lots wait for the hammer
   for(const l of[...S.lots]){if(l.live||l.nt)continue;const as=l._as||(l._as=valueWith(l.car,k=>l.car.app[k]));
     if(now>l.ends){S.lots=S.lots.filter(x=>x!==l);if(YARDS[l.yard]&&yardOpen(l.yard))S.lots.push(makeLot(l.yard));starter();ch=true}

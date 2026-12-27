@@ -44,7 +44,7 @@ export function checkEnd(){const S=G.S;if(S.over)return;const m=MODES[S.mode];
   if(S.mode==='quick'){if(!S.lots.length)finishMode()}
   else if(S.mode==='resto'){if(S.sold.length||S.day>m.days||(!S.lots.length&&!S.cars.length))finishMode()}
   else if(S.mode==='profit'){if(S.day>m.days||S.stats.bought>=3&&!S.cars.length)finishMode()}
-  else if(S.cash<500&&!S.cars.length&&!S.parts.length&&!S.orders.length&&S.loan>=loanMax()-100)S.over={title:'The bank has called',txt:'No cash, no stock and no credit left. Every tycoon has a story like this.',score:pnl().net,medal:''}}
+  else if(S.cash<500&&!S.cars.length&&!S.trophies?.length&&!S.parts.length&&!S.orders.length&&S.loan>=loanMax()-100)S.over={title:'The bank has called',txt:'No cash, no stock and no credit left. Every tycoon has a story like this.',score:pnl().net,medal:''}}
 export function finishMode(){const S=G.S;let score,txt,tiers;
   if(S.mode==='quick'){score=Math.round(S.cars.reduce((a,c)=>{reveal(c);const l=fixList(c);return a+Math.max(trueValue(c),valueAfter(c,l)-total(l))-Object.values(c.cost).reduce((x,y)=>x+y,0)},0)+(S.totals.lost||0));txt=`You won ${S.cars.length} of 8 cars. Score is what they are worth fixed up, less the repairs and what you paid.`;tiers=[1e3,5e3,1e4]}
   else if(S.mode==='quick'){score=Math.round(S.cars.reduce((a,c)=>a+trueValue(c)-Object.values(c.cost).reduce((x,y)=>x+y,0),0)+(S.totals.lost||0));txt=`You won ${S.cars.length} of 8 lots. Score is the true value of your cars, hidden faults included, less what you paid.`;tiers=[1e3,5e3,1e4]}

@@ -66,7 +66,7 @@ export const TESTS=[
 export const EASY_UPS=['guide','storage','tools','scout'];
 export const UPGRADES=[
 {id:'tools',easy:1,name:'Better tools',max:3,cost:[8e3,3e4,12e4],txt:'Every repair costs 10% less per level.'},
-{id:'guide',easy:1,name:'Price guide',max:1,cost:[5e3],rep:4,txt:'Shows which cars are a good buy and the most to bid on each one.'},
+{id:'guide',easy:1,name:'Price guide',max:1,cost:[1e4],rep:4,txt:'Shows which cars are a good buy and the most to bid on each one.'},
 {id:'scout',easy:1,name:'Your own scout',max:1,cost:[15e3],txt:'Check any car for hidden faults for free before you bid.'},
 {id:'workshop',name:'Larger workshop',max:3,cost:[18e3,65e3,24e4],txt:'Lifts property value and adds a staff position per level. Daily rent rises $45.'},
 {id:'storage',name:'Vehicle storage',max:4,cost:[8e3,22e3,7e4,2e5],txt:'Four more parking spots per level.'},
