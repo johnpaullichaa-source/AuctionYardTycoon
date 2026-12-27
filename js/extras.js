@@ -48,9 +48,21 @@ const noPaint=c=>BUNDLE[c.m]&&!BUNDLE[c.m].paint;
 const matches=(r,c)=>{const m=M(c);return(!r.make||m.make===r.make)&&(!r.body||BODY[r.body].includes(m.body))&&(!r.colour||!noPaint(c)&&c.color===r.colour)};
 export const wanted=c=>requests().find(r=>matches(r,c));
 
+// ---- hot car of the week: one kind of car sells for extra
+const HOT=[['utes',['ute','dualcab']],['sedans',['sedan','csedan','lux']],['hatchbacks',['hatch','chatch']],['coupes',['coupe','ccoupe','gt','fastback']],['4WDs',['suv','boxsuv']]];
+export const HOT_PCT=.15;
+export function hot(){if(!career())return null;const d=G.S.day-1,[name,bodies]=HOT[Math.floor(d/7)%HOT.length];return{name,bodies,left:7-d%7}}
+export const isHot=c=>!c.hidden&&!!hot()?.bodies.includes(M(c).body);
+// ---- roadworthy and rego: private buyers pay more for a car they can drive home
+const SAFETY=['brakes','tyres','lights','glass','susp','shocks','steering'];
+export const rwcCost=c=>M(c).truck?1100:650;
+export const rwcFails=c=>SAFETY.filter(k=>k in c.comps&&c.comps[k]<60);
+export function roadworthy(c){if(c.rwc)return{err:'Already done.'};if(rwcFails(c).length)return{err:'It would fail. Fix it first.'};const cost=rwcCost(c);
+  if(!tx('labour',-cost,'Roadworthy and rego: '+title(c)))return{err:`You need ${aud(cost)}.`};c.cost.labour+=cost;c.rwc=true;c.rego=12;return{ok:1}}
 // ---- selling: call before() while the car is still yours, then onSale() once it is sold
 export const before=c=>({fixed:!E.fixList(c).length,req:career()&&wanted(c)});
 export function onSale(c,price,profit,pre){if(!career())return[];const x=ex(),out=[];
+ if(isHot(c))out.push(bonus(roundTo(price*HOT_PCT,100),'Hot car of the week'));
  if(['ute','dualcab'].includes(M(c).body))x.ute++;
  if(c.barn){x.barn++;if(pre.fixed)out.push(bonus(roundTo(price*.25,100),'Barn find premium'))}
  if(pre.req&&pre.fixed){x.req++;out.push(bonus(pre.req.bonus,`${pre.req.who} paid extra for ${pre.req.want}`));G.S.reqs=G.S.reqs.filter(r=>r!==pre.req);requests()}

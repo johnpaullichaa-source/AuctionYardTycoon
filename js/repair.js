@@ -49,7 +49,7 @@ export function startJob(c,comp,type,grade,who,partId,express){
   tx('labour',-q.labour,`${q.name}: ${title(c)}`);c.cost.labour+=q.labour;
   if(!c.before)c.before=snapshot(c);
   S.jobs.push({id:id(),vid:c.id,comp,type,grade:q.g,who,part:p.id,hrs:q.hrs,left:q.hrs,rate:q.rate,name:q.name});return{ok:1}}
-export const title=c=>`${c.year} ${M(c).make} ${M(c).model}`;
+export const title=c=>c.hidden?'Mystery car':`${c.year} ${M(c).make} ${M(c).model}`;
 export const snapshot=c=>({comps:{...c.comps},dirt:c.dirt,color:c.color,mods:{...c.mods}});
 export function jobStatus(j){const S=G.S,active=[...new Set(S.jobs.map(x=>x.vid))].slice(0,bays());
   if(S.orders.some(p=>p.id===j.part))return'Waiting for part, day '+S.orders.find(p=>p.id===j.part).due;

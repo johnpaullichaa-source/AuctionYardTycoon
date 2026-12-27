@@ -29,6 +29,25 @@ roadster:{k:.44,a:.62,b:.52,rr:s=>s.co-1.2,dk:s=>s.co-1.68,nose:.50,hood:.68,bel
 midroad:{k:.46,a:.3,b:.62,rr:s=>s.co-1.15,dk:s=>s.co-1.6,nose:.52,hood:.70,belt:.70,deck:.78,tail:.76,R:.305,clr:.12,tum:.34,doors:2,soft:1,hump:.06,mid:1},
 cab:{k:1,a:-.42,b:.34,rr:s=>s.tl+.12,dk:s=>s.tl+.05,nose:.5,hood:.545,belt:.55,deck:.555,tail:.555,R:.41,clr:.2,tum:.1,doors:2,box:.8},
 bonnet:{k:1,a:.55,b:.28,rr:s=>s.tl+.1,dk:s=>s.tl+.04,nose:.6,hood:.66,belt:.66,deck:.66,tail:.66,R:.51,clr:.2,tum:.08,doors:2,box:.9}};
+// what makes each one recognisable. p: proportion overrides on the body style; gr grille type (1 twin, 2 tall chrome, 3 wide six-sided, 4 shield, 5 none)
+// tl tail lamps (4 round pair, 5 full-width bar); hd headlamps (1 round, 3 slim, 4 slim with running lights); wing big|duck|hoop|none; strake/vent side intakes
+const LOOK={
+testa:{p:{nose:.40,b:1.0,box:.8},gr:5,strake:1,tail:[.62,.14,.3,.075],tl:1},
+f40:{p:{nose:.39,b:.95,box:.55},gr:5,wing:'hoop',vent:.16},
+countach:{p:{nose:.34,b:1.3,box:1,tum:.5},gr:5,wing:'big',vent:.19},
+diablo:{p:{nose:.38,b:1.2,box:.6},gr:5,wing:'big',vent:.18},
+murci:{p:{nose:.42},gr:5,vent:.17},aventador:{p:{nose:.36,b:1.2,box:.9,tum:.48},gr:5,vent:.2,hd:3},
+huracan:{p:{nose:.38,b:1.15,box:.75},gr:5,vent:.15,hd:4},revuelto:{p:{nose:.36,b:1.22,box:.95},gr:5,vent:.2,hd:3},gallardo:{p:{nose:.42,box:.7},gr:5,vent:.13},
+f50:{gr:5,wing:'hoop',vent:.14},f360:{gr:5,tl:4,vent:.14},f430:{gr:5,tl:4,vent:.14},f458:{gr:5,tl:4,vent:.12,hd:4},f488:{gr:5,tl:4,vent:.2,hd:4},f8:{gr:5,tl:4,vent:.16,hd:3},f296:{gr:5,vent:.17,hd:3},
+ghost:{p:{nose:.66,hood:.70,belt:.69,box:.8,tum:.2},gr:2},wraith:{p:{nose:.64,hood:.70,box:.6,tum:.3},gr:2},
+conti:{hd:1,gr:3},
+e30:{gr:1},e46:{gr:1},e92:{gr:1},f80:{gr:1},g80:{gr:1,grS:1.5},e39:{gr:1},f90:{gr:1},m4:{gr:1},m2:{gr:1},
+rs3:{gr:3},rs4:{gr:3},rs6:{gr:3,grS:1.15},rs7:{gr:3},ttrs:{gr:3},a4c:{gr:4},giulia:{gr:4},
+p911:{tl:5},p911t:{tl:5,wing:'duck'},gt3:{tl:5,wing:'big'},gt2:{tl:5,wing:'big'},rwb930:{tl:5,wing:'big'},
+r32:{tl:4},r32g:{tl:4,wing:'duck'},r33:{tl:4},r34:{tl:4},r34g:{tl:4,wing:'big'},sti:{wing:'big'},evo:{wing:'big'},evox:{wing:'big'},supra:{wing:'big',tl:4},
+ve:{gr:3},vf:{gr:3},hsv:{wing:'duck'},fpv:{wing:'duck'},monaro:{},p918:{gr:5,vent:.15},mc20:{gr:5,vent:.14},p1:{gr:5,wing:'hoop',vent:.18,hd:3},
+m570:{gr:5,vent:.16,hd:3},m650:{gr:5,vent:.16},m720:{gr:5,vent:.18,hd:3},m750:{gr:5,vent:.18,hd:3},r8v8:{vent:.14,hd:4},r8v10:{vent:.15,hd:4},
+sls:{p:{a:1.0},gr:3},amggt:{p:{a:.95},gr:3},ftype:{gr:3},xkr:{gr:3},vantage:{gr:3},db9:{gr:3},dbs:{gr:3},db11:{gr:3}};
 const POP=new Set(['s13','mx5','rx7','f40','testa','countach','diablo','p944']), ROUND=new Set(['p911','p911t','gt3','gt2','cooper','jcw','elise','exige','g63','lc79','boxster','a110','patrol','mx5b','torana']),
 WING=new Set(['sti','evo','evox','f40','gt3','gt2','supra','r32g','r33','r34','r34g','gt4','typer','exige','fpv','hsv','f50','ttrs','e30','cos']), SCOOP=new Set(['sti','cooper','fpv']);
 const cat=(p,x)=>{ // monotone-ish smooth curve through [x,y] points, x ascending
@@ -37,7 +56,7 @@ const lin=(p,x)=>{if(x<=p[0][0])return p[0][1];for(let i=0;i<p.length-1;i++)if(x
 const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 export function spec(id){ // full shape description for one model
   const m=MODEL[id],R=seeded('shape'+id),tk={tbox:1,ttray:1,rigid:1,primeco:1,prime:1}[m.body];
-  const st=ST[tk?(m.body==='prime'?'bonnet':'cab'):m.body]; let[L,W,H,wb]=m.dim;const s={m,id,st,truck:tk?m.body:null};
+  const K=LOOK[id]||{},st={...ST[tk?(m.body==='prime'?'bonnet':'cab'):m.body],...K.p}; let[L,W,H,wb]=m.dim;const s={m,id,st,truck:tk?m.body:null};
   const big=['rigid','prime','primeco'].includes(m.body);
   if(tk){s.full={L,W,H,wb};s.fA=wb/2;s.rA=-wb/2;if(big)s.fA=wb/2;s.R=big?.5:.40;L=m.body==='prime'?3.6:big?2.15:1.8;s.nz=s.fA+(m.body==='prime'?.75:big?1.25:1.05);s.tl=s.nz-L;s.clr=big?.42:.34;H=m.body==='prime'?2.85:m.body==='primeco'?3.35:big?2.75:2.15}
   else{const ov=L-wb;s.fA=wb/2;s.rA=-wb/2;s.nz=s.fA+ov*st.k;s.tl=s.nz-L;s.R=st.R*clamp(H/1.42,.94,1.06)*(st.mid?1.04:1);s.clr=st.clr}
@@ -48,7 +67,7 @@ export function spec(id){ // full shape description for one model
   const j=n=>(R()-.5)*n;s.y={nose:H*(st.nose+j(.03)),hood:H*(st.hood+j(.012)),belt:H*st.belt,deck:H*(st.deck+j(.012)),tail:H*(st.tail+j(.018))};
   s.capF=lerp(.2,.07,s.box);s.capR=lerp(.16,.06,s.box);s.sweep=lerp(.3,.08,s.box)*(st.mid?1.15:1);s.taper=lerp(.12,.03,s.box)+j(.02);s.rake=j(.1)+(st.mid?.10:0);
   s.hump=(st.hump||0)+(m.cls===3||m.cls===6?.012:0);s.flare=lerp(.02,.012,s.box)+([3,6,8,7].includes(m.cls)?.012:0);
-  s.tum=st.tum;s.crease=.6+R()*.12;s.spokes=['five','ten','mesh','turbine','five','ten'][Math.floor(R()*6)];
+  s.tum=st.tum;s.K=K;s.crease=.6+R()*.12;s.spokes=['five','ten','mesh','turbine','five','ten'][Math.floor(R()*6)];
   if(m.cls===1&&!m.tags.includes('euro')||tk||m.body==='van')s.spokes='steel';
   // face, generic to era and type
   const hw=W/2;s.pop=POP.has(id);s.round=ROUND.has(id);const old=yr<1996,ly=s.y.nose-lerp(.085,.10,R())*(H/1.4);
@@ -64,7 +83,18 @@ export function spec(id){ // full shape description for one model
   s.lid=st.mid?[s.tl+.2,s.dk+.22]:[s.co+.05,s.nz-.26];s.door=[s.co-.12,st.doors===4?s.co-1.12:0,st.doors===4?Math.max(s.rA+.18,s.co-2.02):Math.max(s.co-1.32,s.rA+.36)];
   if(st.mid)s.door[2]=s.co-1.18;if(tk||m.body==='van')s.door=[s.co-.08,0,s.co-1.05];
   s.sideIn=st.mid&&!st.rearEng?[s.door[2]-.18,s.clr+.42,.10,.13]:null;
-  s.wing=WING.has(id);s.scoop=SCOOP.has(id);
+  s.wing=K.wing||WING.has(id);s.gType=K.gr||0;s.tType=K.tl||0;s.vent=st.mid?(K.vent||0):0;
+  if(K.hd){s.lampS=K.hd;if(K.hd===1){s.round=true;s.head=[hw*.7,s.head[1]-.02,.095,.095]}else s.head[3]=.03}
+  if(K.gr===5)s.grille=[0,0,0];
+  if(K.gr===1)s.grille=[hw*.34*(K.grS||1),s.head[1]-.005,.06*(K.grS||1)];
+  if(K.gr===2)s.grille=[hw*.34,s.head[1]-.02,.15];
+  if(K.gr===3)s.grille=[hw*.42*(K.grS||1),s.head[1]-.09,.12*(K.grS||1)];
+  if(K.gr===4)s.grille=[hw*.2,s.head[1]-.08,.12];
+  if(K.tl===4)s.tailL=[hw*.66,s.tailL[1],.2,.075];
+  if(K.tl===5)s.tailL=[0,s.tailL[1],hw*.86,.038];
+  if(K.tail)s.tailL=[hw*K.tail[0]+.05,s.tailL[1],K.tail[2],K.tail[3]];
+  if(s.sideIn&&s.vent)s.sideIn=[s.sideIn[0],s.sideIn[1],s.vent*.62,s.vent];
+  s.strake=K.strake?[s.door[2]-.3,s.door[0]-.35,s.clr+.24,s.y.belt-.1]:null;s.scoop=SCOOP.has(id);
   s.top=x=>cat([[s.tl,s.y.tail],[Math.max(s.tl+.12,s.dk),s.y.deck],[s.dk*.4+s.co*.6-.5,s.y.belt],[s.co,s.y.hood],[lerp(s.co,s.nz,.62),lerp(s.y.hood,s.y.nose,.30)],[s.nz,s.y.nose]],x);
   s.bot=x=>s.clr+.03*ss(s.nz-.5,s.nz,x)+.05*ss(s.tl+.5,s.tl,x);
   const g=(x,a,w)=>Math.exp(-(((x-a)/w)**2));
@@ -133,7 +163,7 @@ function inject(mat,u,{vHead='',vMain='',head='',mask='',post=''}){mat.onBeforeC
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=gC;\n#endif')+post};
   mat.customProgramCacheKey=()=>mask.length+head.length+(mat.transparent?'t':'')+mat.side+(mat.isMeshPhysicalMaterial?'p':'s');return mat}
 const BHEAD=`
-varying float vHw,vTop;uniform vec3 uArch[4];uniform vec2 uLid,uDeck,uBed;uniform vec4 uDoor,uHead,uTail,uIn,uSide;uniform vec3 uGr,uEnds;uniform float uHS,uTS,uGS,uSl,uLidOpen,uPart,uMisF,uMisR,uBrk,uBrkR,uLamp,uTrim,uPrim,uSill,uLidW;
+varying float vHw,vTop;uniform vec3 uArch[4];uniform vec2 uLid,uDeck,uBed;uniform vec4 uDoor,uHead,uTail,uIn,uSide;uniform vec3 uGr,uEnds;uniform float uGT,uTT;uniform vec4 uStr;uniform float uHS,uTS,uGS,uSl,uLidOpen,uPart,uMisF,uMisR,uBrk,uBrkR,uLamp,uTrim,uPrim,uSill,uLidW;
 float cut(){float d=1e3;for(int i=0;i<4;i++)if(uArch[i].z>0.)d=min(d,length(vP.xy-uArch[i].xy)-uArch[i].z);return d;}
 float lidD(){float w=vHw*uLidW;return max(max(uLid.x-vP.x,vP.x-uLid.y),abs(vP.z)-w)+step(vT,1.02)*9.;}`;
 const BMASK=`
@@ -160,8 +190,13 @@ float blk=0.;
 if(nosed>-.62&&vNo.x>-.2){ // front face
  vec2 q=vec2(az,P.y);
  float gi=aa(rb(q,vec2(0.,uIn.y),uIn.xz,.03));float mesh=step(.5,fract((P.z+P.y)*38.))+step(.5,fract((P.z-P.y)*38.));gc=mix(gc,vec3(.008+.016*mesh),gi);gC*=1.-gi;gR=mix(gR,.7,gi);gM*=1.-gi;
- if(uGr.x>0.){float gd=rb(q,vec2(0.,uGr.y),uGr.xz,min(.03,uGr.z*.8)),gg=aa(gd),b;b=uGS<.5?step(.55,fract(P.y*34.)):uGS<1.5?step(.6,fract(P.z*30.)):uGS<2.5?max(step(.72,fract(P.y*42.)),step(.72,fract(P.z*42.))):step(.78,fract(P.y*22.));
-  gc=mix(gc,mix(vec3(.006),vec3(.16),b*.8),gg);gC*=1.-gg;gR=mix(gR,.35,gg);gM=mix(gM,.7*b,gg);float rim=ln(gd,.007);gc=mix(gc,vec3(.62),rim*.8);gM=mix(gM,1.,rim*.8);gR=mix(gR,.14,rim);}
+ if(uGr.x>0.){vec2 gq=q;
+  float gd;if(uGT>.5&&uGT<1.5)gd=rb(gq,vec2(uGr.x*.56,uGr.y),vec2(uGr.x*.48,uGr.z),uGr.z*.75);
+  else if(uGT>2.5&&uGT<3.5){float k=1.-.28*abs(P.y-uGr.y)/uGr.z;gd=rb(vec2(q.x/k,q.y),vec2(0.,uGr.y),uGr.xz,.02);}
+  else if(uGT>3.5){float k=clamp(.55+.55*(P.y-uGr.y)/uGr.z,.08,1.);gd=rb(vec2(q.x/k,q.y),vec2(0.,uGr.y),uGr.xz,.015);}
+  else gd=rb(gq,vec2(0.,uGr.y),uGr.xz,uGT>1.5?.008:min(.03,uGr.z*.8));
+  float gg=aa(gd),b;b=uGT>1.5&&uGT<2.5?step(.45,fract(P.z*24.)):uGT>.5&&uGT<1.5?step(.6,fract(P.z*40.)):uGS<.5?step(.55,fract(P.y*34.)):uGS<1.5?step(.6,fract(P.z*30.)):uGS<2.5?max(step(.72,fract(P.y*42.)),step(.72,fract(P.z*42.))):step(.78,fract(P.y*22.));
+  float chr=uGT>1.5&&uGT<2.5?1.:0.;gc=mix(gc,mix(vec3(.006),vec3(mix(.16,.72,chr)),b*mix(.8,1.,chr)),gg);gC*=1.-gg;gR=mix(gR,mix(.35,.15,chr),gg);gM=mix(gM,mix(.7*b,.95*b,chr),gg);float rim=ln(gd,.007+chr*.008);gc=mix(gc,vec3(.62),rim*.8);gM=mix(gM,1.,rim*.8);gR=mix(gR,.14,rim);}
  vec2 h=vec2(az,P.y-uSl*(az-uHead.x));float rr=uHS<1.5?uHead.w:min(uHead.w*.85,.045),hd=rb(h,uHead.xy,uHead.zw,rr);
  if(uHS>8.){float pl=ln(rb(vec2(az,P.y),uHead.xy+vec2(0.,.0),vec2(.16,.05),.01),.0025);gc*=1.-pl*.9;vec2 ip=vec2(az,P.y);float sg=aa(rb(ip,vec2(uHead.x,uIn.y+.15),vec2(.13,.022),.01));gc=mix(gc,vec3(.75,.28,.03),sg);gR=mix(gR,.12,sg);}
  else{float hi=aa(hd);vec2 l=(h-uHead.xy)/uHead.zw;vec3 lc=vec3(.05);float em=0.;
@@ -174,7 +209,9 @@ if(nosed>-.62&&vNo.x>-.2){ // front face
 }
 if(taild>-.55&&vNo.x<.25){
  vec2 t=vec2(az,P.y);float td=rb(t,uTail.xy,uTail.zw,min(uTail.w*.6,.03)),ti=aa(td);vec2 l=(t-uTail.xy)/uTail.zw;vec3 tc=vec3(.30,.006,.008);float em=.12;
- if(uTS<.5){float r=ln(td+.018,.005);tc+=vec3(.5,.0,.0)*r;em+=r*1.4;tc=mix(tc,vec3(.6),step(abs(l.x+.55),.18)*step(abs(l.y),.45));}
+ if(uTT>3.5&&uTT<4.5){vec2 d1=vec2(az-(uTail.x+uTail.z*.5),P.y-uTail.y),d2=vec2(az-(uTail.x-uTail.z*.5),P.y-uTail.y);float r=min(length(d1),length(d2));td=r-uTail.w;ti=aa(td);float ring=ln(r-uTail.w*.62,.008);tc+=vec3(.55,0.,0.)*ring;em+=ring*1.3;}
+ else if(uTT>4.5){ti=aa(rb(vec2(P.z,P.y),vec2(0.,uTail.y),uTail.zw,.02));float ln_=ln(P.y-uTail.y,.008);em+=ln_*1.2;tc+=vec3(.35,0.,0.)*ln_;}
+ else if(uTS<.5){float r=ln(td+.018,.005);tc+=vec3(.5,.0,.0)*r;em+=r*1.4;tc=mix(tc,vec3(.6),step(abs(l.x+.55),.18)*step(abs(l.y),.45));}
  else if(uTS<1.5){float b=step(.35,fract(l.y*2.+.2));tc*=.45+b*.8;em+=b*.35;tc=mix(tc,vec3(.6,.2,.02),step(.45,l.y)*step(l.x,.3));}
  else if(uTS<2.5){float b=ln(l.y*uTail.w,.006)+ln(l.x*uTail.z+uTail.z*.7,.006);em+=b*1.3;tc*=.55;}
  else{float b=step(.5,fract(l.x*2.));tc=mix(tc,vec3(.34,.02,.01)*1.5,b);em+=b*.4;tc=mix(tc,vec3(.6),step(l.y,-.5)*step(l.x,-.2));}
@@ -182,6 +219,7 @@ if(taild>-.55&&vNo.x<.25){
  gc=mix(gc,tc,ti);gR=mix(gR,.1,ti);gM*=1.-ti;gC=mix(gC,1.-bk,ti);gE+=vec3(1.,.03,.02)*em*ti*(.25+uLamp*.75);gc*=1.-ln(td,.003)*.8;
  float pr=aa(rb(t,vec2(0.,uTail.y-.02),vec2(.29,.085),.02))*step(.5,1.-uEnds.z);gc=mix(gc,gc*.45,pr*.8);
  float df=aa(rb(t,vec2(0.,uSill+.07),vec2(vHw*.62,.075),.02));gc=mix(gc,vec3(.014)+.03*step(.8,fract(az*9.)),df);gC*=1.-df;gR=mix(gR,.6,df);gM*=1.-df;}
+if(uStr.w>0.&&vT<=1.){float a=aa(max(max(uStr.x-P.x,P.x-uStr.y),max(uStr.z-P.y,P.y-uStr.w)));float sl=step(.55,fract((P.y-uStr.z)*15.))*a;gc=mix(gc,vec3(.006),sl);gC*=1.-sl;gR=mix(gR,.8,sl);gM*=1.-sl;}
 if(uSide.z>0.&&vT<=1.){float s=aa(rb(vec2(P.x+.35*(P.y-uSide.y),P.y),uSide.xy,uSide.zw,.05));gc=mix(gc,vec3(.007)+.02*step(.6,fract(P.y*26.)),s);gC*=1.-s;gR=mix(gR,.7,s);gM*=1.-s;}
 `;
 const GHEAD=`
@@ -235,7 +273,7 @@ export function buildCar(c,opt={}){
   const W=U({uRust:0,uFade:0,uDirt:0,uScr:0,uSeed:(c.seed||1)%97});
   const arches=[new T.Vector3(s.fA,s.R,archR),s.truck?new T.Vector3(0,0,-1):new T.Vector3(s.rA,s.R,archR),new T.Vector3(0,0,-1),new T.Vector3(0,0,-1)];
   const bed=st.bed?[s.tl+.10,s.dk-.10]:[9,9];
-  const ub={...W,...U({uArch:arches,uLid:new T.Vector2(...s.lid),uDeck:new T.Vector2(s.dk+.14,s.co-.10),uBed:new T.Vector2(...bed),uDoor:new T.Vector4(...s.door,0),uHead:new T.Vector4(s.head[0],s.head[1],s.head[2],s.head[3]),uTail:new T.Vector4(...s.tailL),uIn:new T.Vector4(s.intake[0],s.intake[1],s.intake[2],0),uSide:s.sideIn?new T.Vector4(...s.sideIn):new T.Vector4(),uGr:new T.Vector3(...s.grille),uEnds:new T.Vector3(s.nz,s.tl,st.mid||st.bed||['hatch','wagon','suv','van','boxsuv','chatch'].includes(m.body)||s.truck?1:0),uHS:s.lampS,uTS:s.truck?9:s.tS,uGS:s.gStyle,uSl:s.hSl,uLidOpen:0,uPart:0,uMisF:0,uMisR:0,uBrk:0,uBrkR:0,uLamp:1,uTrim:kit!=='none'?.085:st.clr>.2?.075:.035,uPrim:0,uSill:s.clr,uLidW:st.mid?.72:.80})};
+  const ub={...W,...U({uArch:arches,uLid:new T.Vector2(...s.lid),uDeck:new T.Vector2(s.dk+.14,s.co-.10),uBed:new T.Vector2(...bed),uDoor:new T.Vector4(...s.door,0),uHead:new T.Vector4(s.head[0],s.head[1],s.head[2],s.head[3]),uTail:new T.Vector4(...s.tailL),uIn:new T.Vector4(s.intake[0],s.intake[1],s.intake[2],0),uSide:s.sideIn?new T.Vector4(...s.sideIn):new T.Vector4(),uGr:new T.Vector3(...s.grille),uEnds:new T.Vector3(s.nz,s.tl,st.mid||st.bed||['hatch','wagon','suv','van','boxsuv','chatch'].includes(m.body)||s.truck?1:0),uHS:s.lampS,uTS:s.truck?9:s.tS,uGS:s.gStyle,uSl:s.hSl,uLidOpen:0,uPart:0,uMisF:0,uMisR:0,uBrk:0,uBrkR:0,uLamp:1,uTrim:kit!=='none'?.085:st.clr>.2?.075:.035,uPrim:0,uSill:s.clr,uLidW:st.mid?.72:.80,uGT:s.gType,uTT:s.truck?0:s.tType,uStr:new T.Vector4(...(s.strake||[0,0,0,0]))})};
   if(s.truck)ub.uTail.value.set(0,-5,.01,.01);
   const V1={vHead:'attribute float aHw,aTop;varying float vHw,vTop;',vMain:'vHw=aHw;vTop=aTop;',head:BHEAD,mask:BMASK};
   const phys=o=>new T.MeshPhysicalMaterial({color:c.color,metalness:.45,roughness:.36,clearcoat:1,clearcoatRoughness:.035,alphaToCoverage:true,...o});
@@ -326,7 +364,7 @@ export function buildCar(c,opt={}){
     if(dual){const w2=wheel(s.R,tw,'steel',{rim:rimM,tyre:tyM,tread:trM});w2.position.z=-tw-.04;H.add(w2)}
     const d=new T.Group();const dg=new T.CylinderGeometry(s.R*.56,s.R*.56,.026,40);dg.rotateX(Math.PI/2);d.add(mesh(dg,disc),mesh(box(.075,s.R*.52,.07,.02),cal,-s.R*.42,.02,.01));d.position.z=0;d.traverse(y=>y.userData.comp='brakes');H.add(d);G.add(H);wheels.push(w);hubs.push(H);w.traverse(y=>y.userData.comp='tyres')}
   // add-ons
-  const sp=mods.spoiler&&mods.spoiler!=='none'?mods.spoiler:s.wing?'std':null,ty=s.top(s.tl+.14),gate=['hatch','wagon','suv','boxsuv','chatch','van'].includes(m.body);
+  const fw=s.wing===true?'std':s.wing==='big'?'wing':s.wing==='duck'?'duck':s.wing==='hoop'?'std':null,sp=mods.spoiler&&mods.spoiler!=='none'?mods.spoiler:fw,ty=s.top(s.tl+.14),gate=['hatch','wagon','suv','boxsuv','chatch','van'].includes(m.body);
   if(sp&&!s.truck&&!st.bed){if(gate)B.add(mesh(box(.26,.035,s.W*.58,.015),bodyC,s.rr-.02,s.gx(s.rr)+.008,0,0,0,-.08));else if(sp==='lip'||sp==='duck')B.add(mesh(box(.18,sp==='duck'?.075:.03,s.W*.66,.015),bodyC,s.tl+.14,ty+(sp==='duck'?.03:.018),0,0,0,sp==='duck'?.3:.1));
     else{const h=sp==='wing'?.27:.15,cm=sp==='wing'?black:bodyC;B.add(mesh(box(.24,.024,s.W*(sp==='wing'?.9:.76),.01),cm,s.tl+.18,ty+h,0,0,0,.09));for(const z of[1,-1])B.add(mesh(box(.12,h,.02,.006),cm,s.tl+.24,ty+h/2,z*s.W*(sp==='wing'?.24:.33)),mesh(box(.27,sp==='wing'?.12:.05,.014,.004),cm,s.tl+.18,ty+h,z*s.W*(sp==='wing'?.45:.38)))}}
   if(s.scoop)lid.add(mesh(box(.4,.07,.5,.03),bodyC,.36,-.0+(s.top(hx+.36)-hy)+.045,0,0,0,-.1));const scF=s.scoop?mesh(box(.4,.07,.5,.03),bodyC,hx+.36,s.top(hx+.36)+.045,0,0,0,-.1):null;if(scF)B.add(scF);
