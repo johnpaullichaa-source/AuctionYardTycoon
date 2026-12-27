@@ -8,8 +8,8 @@ dealer:{name:'Dealer',lo:.66,hi:.87,pace:.8,col:'#4c9dff',say:["I can retail tha
 private:{name:'Private collector',lo:.72,hi:.98,pace:.55,col:'#d9b45a',say:["Been looking for one of these.", "I promised I would stop buying cars.", "It would suit my collection.", "Lovely thing, that.", "One more, then I am done."],bye:"I had better stop there."},
 enthusiast:{name:'Enthusiast',lo:.7,hi:1.02,pace:.75,col:'#53d08c',say:["I had one in high school!", "Listen to that engine.", "That is coming home with me.", "You do not see many of those.", "Oh, I need this one."],bye:"Ah, that hurts. I am out."},
 aggressive:{name:'Aggressive bidder',lo:.74,hi:1.12,pace:.95,col:'#ff5a4d',say:["Keep up.", "Not losing this one.", "Is that all you have got?", "Go home, mate.", "I can do this all night."],bye:"Fine. Have it."}};
-const FEM=new Set('Shazza,Trish,Nadia,Lina,Mei,Bec,Sheila,Elena,Yuki'.split(','));
-const F='Shazza,Davo,Kev,Trish,Macca,Bruce,Nadia,Wei,Arjun,Con,Lina,Robbo,Jacko,Mei,Tony,Stavros,Bec,Hassan,Gaz,Yuki,Damo,Sheila,Ravi,Elena'.split(','),R='Vander,Ashcroft,Beaumont,Al-Rashid,Kensington,Moreau,Tanaka,Van Doren,Whitlock'.split(',');
+const FEM=new Set('Fatima,Layla,Nour,Amira,Yasmin,Salma,Rania,Huda,Mariam'.split(','));
+const F='Fatima,Ahmed,Yusuf,Nour,Hamza,Karim,Amira,Samir,Bilal,Ziad,Yasmin,Rami,Faris,Salma,Nabil,Mustafa,Rania,Hassan,Ibrahim,Huda,Walid,Mariam,Anwar,Layla'.split(','),R='Haddad,Khoury,Nasser,Mansour,Al-Rashid,Farah,Saleh,Aziz,Hamdan'.split(',');
 export function makeBidders(l,worth,mode){const m=M(l.car),rich=m.value>15e4;let n=ri(2,6)+(G.S.fx.rival>G.S.day?1:0)+(m.rarity>=3?1:0);if(mode==='sell')n=ri(4,7)+(l.yard==='enth'?1:0);
   const names=[...(rich?R:F)].filter(n=>!REGULARS.some(r=>r.name===n)).sort(()=>Math.random()-.5),out=[];
   const regs=mode==='sell'?[]:regularsFor(l);n=Math.max(n,regs.length+1);
