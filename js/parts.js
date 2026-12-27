@@ -63,9 +63,10 @@ export const TESTS=[
 {id:'road',name:'Road test',cost:40,comps:['trans','clutch','diff','driveshaft','steering','brakes'],view:'side',txt:'Listens for whine, slip and shudder.'},
 {id:'hoist',name:'Underbody check',cost:80,comps:['susp','shocks','exhaust','tyres','wheels','diff'],view:'under',txt:'Bushes, shocks and exhaust from below.'},
 {id:'gauge',name:'Paint depth and body gauge',cost:70,comps:['panels','paint','glass','interior'],view:'threeq',txt:'Finds filler, rust and old crash repairs.'}];
-export const EASY_UPS=['guide','storage','tools','scout'];
+export const EASY_UPS=['scanner','guide','storage'];
 export const UPGRADES=[
 {id:'tools',easy:1,name:'Better tools',max:3,cost:[8e3,3e4,12e4],txt:'Every repair costs 10% less per level.'},
+{id:'scanner',easy:1,name:'Engine diagnostic scanner',max:1,cost:[7500],rep:3,txt:'Scan a car for engine and mechanical problems before you bid. Free to use.'},
 {id:'guide',easy:1,name:'Price guide',max:1,cost:[1e4],rep:4,txt:'Shows which cars are a good buy and the most to bid on each one.'},
 {id:'scout',easy:1,name:'Your own scout',max:1,cost:[15e3],txt:'Check any car for hidden faults for free before you bid.'},
 {id:'workshop',name:'Larger workshop',max:3,cost:[18e3,65e3,24e4],txt:'Lifts property value and adds a staff position per level. Daily rent rises $45.'},

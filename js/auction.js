@@ -22,7 +22,9 @@ collector:{name:'Collector vault',rep:7,n:3,txt:'Limited production. Provenance 
 export const yardOpen=y=>repLevel()>=YARDS[y].rep;
 const PL='ABCDEFGHJKLMNPRSTUVWXYZ';
 export function makeCar(m,mean,faultP){const yr=ri(m.y0,m.y1),k=Math.max(800,m.km*rnd(.45,1.6)),comps={},app={},known={};
-  for(const c of compsOf(m)){const v=clamp(mean+rnd(-20,20)+(chance(.12)?-22:0),6,99);comps[c]=app[c]=Math.round(v)}
+  for(const c of compsOf(m)){let v=clamp(mean+rnd(-20,20)+(chance(.12)?-22:0),6,99);
+    if(!EXTERNAL.includes(c))v=Math.max(v,rnd(72,94));   // under the skin is sound unless the car has a real fault
+    comps[c]=app[c]=Math.round(v)}
   const faults=[];if(chance(faultP)){const pool=Object.keys(FAULTS).filter(f=>f!=='turbo'||m.turbo),n=chance(.28)?2:1;
     for(let i=0;i<n;i++){const f=pick(pool);if(faults.includes(f))continue;faults.push(f);for(const c in FAULTS[f][1])if(c in comps)comps[c]=Math.round(Math.min(comps[c],FAULTS[f][1][c]*rnd(.7,1.2)))}}
   for(const c of['paint','glass','lights','tyres','wheels'])known[c]=1;          // you can see these from the fence
@@ -35,7 +37,7 @@ const step=p=>p<5e3?100:p<2e4?250:p<6e4?500:p<15e4?1e3:p<5e5?5e3:p<2e6?1e4:5e4;
 export {inc};
 export function makeLot(y,opt={}){const Y=YARDS[y]||YARDS.general,m=opt.model||pickModel(Y.f);
   const mean=opt.mean||(Y.rough?rnd(18,42):y==='exotic'||y==='collector'?rnd(48,90):pick([rnd(76,92),rnd(56,74),rnd(56,74),rnd(38,56)]));
-  const c=makeCar(m,mean,opt.fault??(Y.rough?.75:.46)),as=Math.max(valueWith(c,k=>c.app[k]),easy()?goodUpTo(c)*EDGE:0);
+  const c=makeCar(m,mean,opt.fault??(Y.rough?.7:.3)),as=Math.max(valueWith(c,k=>c.app[k]),easy()?goodUpTo(c)*EDGE:0);
   const start=roundTo(as*rnd(.42,.6),inc(as))||100;
   return{id:id(),yard:y,car:c,start,price:start,bids:0,ends:Date.now()+rnd(3.5,11)*6e4,insp:0,est:[roundTo(as*rnd(.88,.95),100),roundTo(as*rnd(1.05,1.14),100)],heat:rnd(.8,1.12),story:storyOf(c)}}
 const storyOf=c=>{const m=M(c);return pick(c.km<m.km*.6?['One careful owner. Mostly garaged.','Low kilometres, books included.']:avg(c,k=>c.app[k])<45?['Sold as is. Does not run on site.','Been in a paddock since winter.','Insurance write-off, repairable.']:['Ex-fleet, serviced on time.','Owner upgrading. Drives well, they say.','Deceased estate. No history supplied.','Trade-in the dealer did not want.','Starts and drives. Some warning lights.'])};

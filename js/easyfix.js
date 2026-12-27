@@ -1,6 +1,6 @@
 // EASY FIX: turns 29 components into at most ten plain repair jobs with one price each
 import {G,up,clamp,news} from './core.js';
-import {COMPS} from './parts.js';
+import {COMPS,EXTERNAL} from './parts.js';
 import {M,seen,valueWith,compsOf} from './valuation.js';
 import {tx,invested,auctionFee} from './finance.js';
 import {snapshot,title} from './repair.js';
@@ -31,6 +31,13 @@ export const valueAfter=(c,list,get=seen(c))=>{const s=new Set(list.flatMap(j=>j
 export const net=v=>v*.94-250;                            // public auction money after fees
 export const quick=c=>Math.round(valueWith(c,k=>c.comps[k])*.8/50)*50;
 export function outlook(c){const l=fixList(c),cost=total(l),val=valueAfter(c,l),asis=valueWith(c,seen(c));return{list:l,cost,val,asis}}
+// What you can tell from looking at a car: the outside and interior. The mechanicals seem fine until you scan it or own it.
+export const look=c=>k=>c.known[k]?c.comps[k]:EXTERNAL.includes(k)?c.app[k]:TUNE;
+export function estimate(c){const get=look(c),list=fixList(c,get);return{cost:total(list),val:valueAfter(c,list,get)}}
+export const hasScanner=()=>!!(up('scanner')||up('scout'));
+export const unscanned=c=>Object.keys(c.comps).some(k=>!EXTERNAL.includes(k)&&!c.known[k]);
+export const scan=c=>{for(const k in c.comps)if(!EXTERNAL.includes(k)){c.known[k]=1;c.app[k]=c.comps[k]}};
+export const faults=c=>fixList(c,look(c)).filter(j=>['engine','cool','elec','gear','ride'].includes(j.id));
 export function goodUpTo(c){const o=outlook(c),unk=compsOf(M(c)).some(k=>!c.known[k]);const best=Math.max(net(o.val*.95)-o.cost,net(o.asis*.95))*(unk?.84:.88)-150;return Math.max(0,Math.floor(best/1.025/100)*100)}
 export function applyFix(c,list){const n=total(list);if(!list.length)return{err:'Pick at least one repair.'};if(G.S.cash<n)return{err:`You need $${(n-G.S.cash).toLocaleString('en-AU')} more. Untick a repair or sell another car.`};
   const full=list.length===fixList(c).length,parts=Math.round(n*.55);tx('parts',-parts,'Repair parts: '+title(c));tx('labour',-(n-parts),'Repair labour: '+title(c));c.cost.parts+=parts;c.cost.labour+=n-parts;c.before??=snapshot(c);c.listed=null;
