@@ -1,5 +1,5 @@
 3D vehicle models from Sketchfab
-Licensed CC Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: textures and geometry compressed or simplified for phones, resized in game, and some repainted.
+Licensed CC Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: textures and geometry compressed or simplified for phones, resized in game, and some repainted. The "-wrecked" files are modified copies with damage, rust, scratches and cracked glass added.
 
 BMW E30: "Low Poly Car - BMW E30 1985 White" by ROH3D (@roh3d) - https://sketchfab.com/3d-models/9dea494b447e442fafbddfc7eccbf158
 Camaro 1967: "1967_chevrolet_camaro_ss_350_coupe" by 007 (@tangwang920) - https://sketchfab.com/3d-models/c2f0824f0cd845dcbb128698b3a3c9b4
