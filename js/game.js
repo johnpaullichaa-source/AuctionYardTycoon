@@ -1,5 +1,5 @@
 // GAME FLOW: new games, modes, day cycle, staff, save and load
-import {G,rnd,ri,pick,chance,id,up,news,emit,aud,bays,staffMax,REP} from './core.js';
+import {G,rnd,ri,pick,chance,id,up,news,emit,aud,bays,staffMax,REP,repLevel} from './core.js';
 import {initMarket,tickMarket,randomEvent,newContract} from './market.js';
 import {fillYards,rotate,makeLot} from './auction.js';
 import {tx,pnl} from './finance.js';
@@ -25,7 +25,7 @@ export function hirePool(){G.S.hire=[0,1,2].map(()=>{const skill=+rnd(.85,1.6).t
 export function hire(h){if(G.S.staff.length>=staffMax())return{err:'No room for more staff. Expand the workshop or staff facilities.'};G.S.staff.push(h);G.S.hire=G.S.hire.filter(x=>x!==h);return{ok:1}}
 export function fire(s){if(G.S.jobs.some(j=>j.who===s.id))return{err:'Let them finish their jobs first.'};G.S.staff=G.S.staff.filter(x=>x!==s);return{ok:1}}
 export const rent=()=>55+up('workshop')*45+up('storage')*15;
-export function buyUpgrade(u){const l=up(u.id);if(l>=u.max)return{err:'Fully upgraded.'};if(!tx('upgrade',-u.cost[l],`${u.name} level ${l+1}`))return{err:`You need ${aud(u.cost[l])}.`};G.S.up[u.id]=l+1;return{ok:1}}
+export function buyUpgrade(u){const l=up(u.id);if(u.rep&&repLevel()<u.rep)return{err:`Unlocks at level ${u.rep}.`};if(l>=u.max)return{err:'Fully upgraded.'};if(!tx('upgrade',-u.cost[l],`${u.name} level ${l+1}`))return{err:`You need ${aud(u.cost[l])}.`};G.S.up[u.id]=l+1;return{ok:1}}
 export const loanMax=()=>Math.max(0,1e4+G.S.rep*250);
 export function borrow(n){if(n>0){n=Math.min(n,loanMax()-G.S.loan);if(n<=0)return{err:'You are at your loan limit.'};G.S.loan+=n;tx('loan',n,'Bank loan')}else{n=Math.min(-n,G.S.loan,Math.max(0,G.S.cash));if(n<=0)return{err:'Nothing to repay.'};G.S.loan-=n;tx('loan',-n,'Loan repayment')}return{ok:1}}
 export function nextDay(){const S=G.S;S.day++;
@@ -33,7 +33,8 @@ export function nextDay(){const S=G.S;S.day++;
   workDay();
   tx('rent',-rent(),'Workshop rent and power',true);const w=S.staff.reduce((a,s)=>a+s.wage,0);if(w)tx('wages',-w,'Staff wages',true);if(S.loan)tx('interest',-Math.ceil(S.loan*.0006),'Loan interest',true);
   for(const c of S.cars)if(c.rego&&S.day%30===0)c.rego--;
-  tickMarket();if(S.mode==='career'||S.mode==='profit')randomEvent();if(S.set.simple===false)privateOffers();
+  tickMarket();if(S.mode==='career'||S.mode==='profit')randomEvent();
+
   if(S.mode==='career'||S.mode==='profit')rotate();
   S.contracts=S.contracts.filter(k=>k.until>=S.day);if(S.mode==='career'&&S.rep>=REP[2]&&S.contracts.length<3&&chance(.3)){newContract();news('A new customer contract is available.','up')}
   if(S.day%7===0)hirePool();
@@ -45,7 +46,7 @@ export function checkEnd(){const S=G.S;if(S.over)return;const m=MODES[S.mode];
   else if(S.mode==='profit'){if(S.day>m.days||S.stats.bought>=3&&!S.cars.length)finishMode()}
   else if(S.cash<500&&!S.cars.length&&!S.parts.length&&!S.orders.length&&S.loan>=loanMax()-100)S.over={title:'The bank has called',txt:'No cash, no stock and no credit left. Every tycoon has a story like this.',score:pnl().net,medal:''}}
 export function finishMode(){const S=G.S;let score,txt,tiers;
-  if(S.mode==='quick'&&S.set.simple!==false){score=Math.round(S.cars.reduce((a,c)=>{reveal(c);const l=fixList(c);return a+Math.max(trueValue(c),valueAfter(c,l)-total(l))-Object.values(c.cost).reduce((x,y)=>x+y,0)},0)+(S.totals.lost||0));txt=`You won ${S.cars.length} of 8 cars. Score is what they are worth fixed up, less the repairs and what you paid.`;tiers=[1e3,5e3,1e4]}
+  if(S.mode==='quick'){score=Math.round(S.cars.reduce((a,c)=>{reveal(c);const l=fixList(c);return a+Math.max(trueValue(c),valueAfter(c,l)-total(l))-Object.values(c.cost).reduce((x,y)=>x+y,0)},0)+(S.totals.lost||0));txt=`You won ${S.cars.length} of 8 cars. Score is what they are worth fixed up, less the repairs and what you paid.`;tiers=[1e3,5e3,1e4]}
   else if(S.mode==='quick'){score=Math.round(S.cars.reduce((a,c)=>a+trueValue(c)-Object.values(c.cost).reduce((x,y)=>x+y,0),0)+(S.totals.lost||0));txt=`You won ${S.cars.length} of 8 lots. Score is the true value of your cars, hidden faults included, less what you paid.`;tiers=[1e3,5e3,1e4]}
   else if(S.mode==='resto'){const c=S.sold[0],q=S.fx.q||0;score=c&&q>=85?c.profit:0;txt=c?(q>=85?`Restored to ${Math.round(q)}% and sold for ${aud(c.price)}.`:`You sold it at ${Math.round(q)}% condition. The target was 85%.`):'You did not sell a restored car in time.';tiers=[1,4e3,9e3]}
   else{score=pnl().net;txt=`${S.stats.sold} cars sold in ${Math.min(S.day,45)} days. Unsold stock does not count.`;tiers=[1,8e3,2e4]}

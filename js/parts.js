@@ -63,9 +63,10 @@ export const TESTS=[
 {id:'road',name:'Road test',cost:40,comps:['trans','clutch','diff','driveshaft','steering','brakes'],view:'side',txt:'Listens for whine, slip and shudder.'},
 {id:'hoist',name:'Underbody check',cost:80,comps:['susp','shocks','exhaust','tyres','wheels','diff'],view:'under',txt:'Bushes, shocks and exhaust from below.'},
 {id:'gauge',name:'Paint depth and body gauge',cost:70,comps:['panels','paint','glass','interior'],view:'threeq',txt:'Finds filler, rust and old crash repairs.'}];
-export const EASY_UPS=['storage','limit','tools','scout'];
+export const EASY_UPS=['guide','storage','tools','scout'];
 export const UPGRADES=[
 {id:'tools',easy:1,name:'Better tools',max:3,cost:[8e3,3e4,12e4],txt:'Every repair costs 10% less per level.'},
+{id:'guide',easy:1,name:'Price guide',max:1,cost:[1e4],rep:4,txt:'Shows which cars are a good buy and the most to bid on each one.'},
 {id:'scout',easy:1,name:'Your own scout',max:1,cost:[15e3],txt:'Check any car for hidden faults for free before you bid.'},
 {id:'workshop',name:'Larger workshop',max:3,cost:[18e3,65e3,24e4],txt:'Lifts property value and adds a staff position per level. Daily rent rises $45.'},
 {id:'storage',name:'Vehicle storage',max:4,cost:[8e3,22e3,7e4,2e5],txt:'Four more parking spots per level.'},
@@ -75,9 +76,9 @@ export const UPGRADES=[
 {id:'paintbooth',name:'Paint booth',max:1,cost:[28e3],txt:'Spray full resprays in-house.'},
 {id:'engineroom',name:'Engine rebuilding room',max:1,cost:[34e3],txt:'Rebuild engines, pistons and cranks in-house.'},
 {id:'staff',name:'Staff facilities',max:4,cost:[7e3,18e3,45e3,11e4],txt:'Hire one more mechanic per level.'},
-{id:'limit',name:'Auction buying limit',max:3,cost:[5e3,25e3,12e4],txt:'Raises your bidder limit: $40k, $150k, $600k, then no limit.'},
 {id:'resto',name:'Restoration studio',max:1,cost:[18e4],rep:5,txt:'Finished restorations on rare vehicles sell for 8% more.'}];
-export const LIMITS=[4e4,15e4,6e5,1e12];
+export const LIMITS=[4e4,15e4,6e5,1e12]; // the old shop upgrade, still honoured in saves that bought it
+export const LEVEL_LIMITS=[4e4,6e4,9e4,15e4,25e4,4e5,6e5,1e6,2e6,1e12]; // bidding limit for levels 1 to 10
 export const CUSTOM={
 wheels:[['stock','Factory',0],['five','Five spoke',.9],['mesh','Mesh',1.2],['ten','Ten spoke',1],['turbine','Turbine',1.1],['deep','Deep dish',1.4],['steel','Steelies',.25]],
 rim:[['#b9bfc5','Silver',0],['#0d0e10','Gloss black',.2],['#4a4e54','Gunmetal',.2],['#8a6a35','Bronze',.25],['#e6e8ea','White',.2]],

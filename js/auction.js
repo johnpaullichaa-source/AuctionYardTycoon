@@ -2,13 +2,13 @@
 import {G,rnd,ri,pick,chance,clamp,seeded,id,up,news,repLevel,roundTo,aud} from './core.js';
 import {MODELS,MODEL,COLOURS} from './vehicles.js';
 import {BUNDLE} from './bundle.js';
-import {FAULTS,COMPS,EXTERNAL,LIMITS} from './parts.js';
+import {FAULTS,COMPS,EXTERNAL,LIMITS,LEVEL_LIMITS} from './parts.js';
 import {M,compsOf,valueWith,trueValue,knownValue,avg} from './valuation.js';
 import {tx,newCost,auctionFee} from './finance.js';
 import {makeBidders,aiStep} from './ai.js';
 import {title} from './repair.js';
 import {goodUpTo} from './easyfix.js';
-const easy=()=>G.S.set.simple!==false;
+const easy=()=>true;
 const EDGE=.88; // simple game: rivals also price in what a car is worth once repaired
 export const YARDS={
 general:{name:'City auction yard',rep:1,n:6,txt:'Everyday cars and fleet clearances.',f:m=>[1,2].includes(m.cls)||m.cls===4&&chance(.3)},
@@ -54,14 +54,14 @@ export function inspectLot(l,lvl){const i=INSPECT[lvl-1],cost=inspCost(l,i);if(l
 // Money spent inspecting lots you do not buy is written off so the books always balance
 export function dropInspection(l){const n=l.car.cost.inspection;if(n){G.S.totals.inspection+=n;G.S.totals.lost=(G.S.totals.lost||0)-n;l.car.cost.inspection=0}}
 // ---- live sale
-export const bidLimit=()=>LIMITS[up('limit')];
+export const bidLimit=()=>Math.max(LEVEL_LIMITS[repLevel()-1],LIMITS[up('limit')]);
 export const maxBid=()=>{let p=Math.min(bidLimit(),(G.S.cash-150)/1.025);return Math.floor(p)};
 export function openSale(l,mode='buy',reserve=0){const as=mode==='sell'?trueValue(l.car):valueWith(l.car,k=>l.car.app[k]),worth=mode==='sell'?as:Math.max(as*.8+trueValue(l.car)*.2,easy()?goodUpTo(l.car)*EDGE:0);
   l.live=true;return{lot:l,mode,reserve,price:l.price,leader:null,bidders:makeBidders(l,worth,mode),t:14,limit:14,call:0,next:rnd(1,2),log:[{n:'Auctioneer',m:`Lot open: ${title(l.car)}. Who'll start me at ${aud(l.price)}?`}],auto:0,done:null,opened:false}}
 export const nextBid=A=>A.leader||A.opened?A.price+inc(A.price):A.price;
 export function bid(A,who,amt){A.price=amt;A.leader=who;A.opened=true;A.lot.price=amt;A.lot.bids++;A.t=A.limit=9;A.call=0;A.next=rnd(.7,2.4)*(who==='you'?1:.9);A.log.unshift({n:who==='you'?'You':who.name,m:aud(amt),k:who==='you'?'you':'ai'})}
 export function playerBid(A,amt){if(A.done)return{err:'The hammer has fallen.'};if(A.leader==='you')return{err:'You already hold the high bid.'};if(amt<nextBid(A))return{err:`Bid at least ${aud(nextBid(A))}.`};
-  if(amt>bidLimit())return{err:`Your bidder limit is ${aud(bidLimit())}. Raise it under Upgrades.`};if(amt>maxBid())return{err:`With fees you can bid up to ${aud(maxBid())}.`};bid(A,'you',Math.round(amt));return{ok:1}}
+  if(amt>bidLimit())return{err:`Your bidder limit is ${aud(bidLimit())}. It goes up when you level up.`};if(amt>maxBid())return{err:`With fees you can bid up to ${aud(maxBid())}.`};bid(A,'you',Math.round(amt));return{ok:1}}
 export function tickSale(A,dt){if(A.done)return null;let ev=null;A.t-=dt;A.next-=dt;
   if(A.auto&&A.leader!=='you'&&A.leader&&A.next<.9){const n=nextBid(A);if(n<=A.auto&&n<=maxBid()){bid(A,'you',n);return'you'}}
   if(A.next<=0&&A.t>.25){const r=aiStep(A,nextBid(A),inc(A.price));if(r){bid(A,r.who,r.amt);if(r.say)A.log[0].say=r.say;return'bid'}A.next=rnd(.8,2)}
