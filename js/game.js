@@ -47,9 +47,9 @@ export function checkEnd(){const S=G.S;if(S.over)return;const m=MODES[S.mode],br
   else if(S.cash<500&&!S.cars.length&&!S.trophies?.length&&!S.parts.length&&!S.orders.length&&S.loan>=loanMax()-100)S.over={title:'The bank has called',txt:'No cash, no stock and no credit left. Every tycoon has a story like this.',score:pnl().net,medal:''}}
 export function finishMode(){const S=G.S,m=MODES[S.mode],n=S.stats.sold;let score,txt,medal='',low=false,done=true;
   const grade=(v,a,b,c)=>v>=c?'Gold':v>=b?'Silver':v>=a?'Bronze':'';
-  if(S.mode==='bargain'){score=pnl().net;done=n>=m.cars;txt=done?'Five cars sold.':`You ran out of money after ${n} sale${n===1?'':'s'}.`;medal=done?grade(score,5e3,15e3,3e4):''}
-  else if(S.mode==='rescue'){const c=S.sold[0];done=!!(c&&S.fx.perfect);score=done?c.profit:0;txt=done?`Brought back to life and sold for ${aud(c.price)}.`:c?'You sold it with work still to do. It had to be fixed completely.':'You ran out of money.';medal=done?grade(score,1,4e3,9e3):''}
-  else{low=true;done=S.cash-S.loan>=m.target;score=n;txt=done?`You reached ${aud(m.target)}.`:`You ran out of money before reaching ${aud(m.target)}.`;medal=done?(n<=15?'Gold':n<=25?'Silver':'Bronze'):''}
+  if(S.mode==='bargain'){score=pnl().net;done=n>=m.cars;txt=done?'Five cars sold.':S.cash>=1500||S.cars.length?`You finished early after ${n} sale${n===1?'':'s'}.`:`You ran out of money after ${n} sale${n===1?'':'s'}.`;medal=done?grade(score,5e3,15e3,3e4):''}
+  else if(S.mode==='rescue'){const c=S.sold[0];done=!!(c&&S.fx.perfect);score=done?c.profit:0;txt=done?`Brought back to life and sold for ${aud(c.price)}.`:c?'You sold it with work still to do. It had to be fixed completely.':S.cash>=1500||S.cars.length?'You finished before selling the car.':'You ran out of money.';medal=done?grade(score,1,4e3,9e3):''}
+  else{low=true;done=S.cash-S.loan>=m.target;score=n;txt=done?`You reached ${aud(m.target)}.`:S.cash>=1500||S.cars.length?`You finished before reaching ${aud(m.target)}.`:`You ran out of money before reaching ${aud(m.target)}.`;medal=done?(n<=15?'Gold':n<=25?'Silver':'Bronze'):''}
   let best=null;try{const k=KEY+'-best-'+S.mode,old=localStorage.getItem(k);best=old===null?null:+old;if(done){best=best===null?score:(low?Math.min:Math.max)(score,best);localStorage.setItem(k,best)}}catch{}
   S.over={title:medal?medal+' medal':'No medal this time',txt,score,best,medal,low}}
 export const bestOf=m=>{try{const v=localStorage.getItem(KEY+'-best-'+m);return v===null?null:+v}catch{return null}};
