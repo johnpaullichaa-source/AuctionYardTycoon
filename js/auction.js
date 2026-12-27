@@ -1,6 +1,7 @@
 // AUCTION ENGINE: vehicle generation, yards, inspections and the live sale loop
 import {G,rnd,ri,pick,chance,clamp,seeded,id,up,news,repLevel,roundTo,aud} from './core.js';
 import {MODELS,MODEL,COLOURS} from './vehicles.js';
+import {BUNDLE} from './bundle.js';
 import {FAULTS,COMPS,EXTERNAL,LIMITS} from './parts.js';
 import {M,compsOf,valueWith,trueValue,knownValue,avg} from './valuation.js';
 import {tx,newCost,auctionFee} from './finance.js';
@@ -26,8 +27,8 @@ export function makeCar(m,mean,faultP){const yr=ri(m.y0,m.y1),k=Math.max(800,m.k
   for(const c of['paint','glass','lights','tyres','wheels'])known[c]=1;          // you can see these from the fence
   for(const c in known)app[c]=comps[c];
   if(!faults.includes('rust')&&!faults.includes('accident'))known.panels=1,known.interior=1;else known.interior=1;
-  return{id:id(),m:m.id,year:yr,km:Math.round(k),color:pick(m.exotic?COLOURS.filter(c=>c[0]!=='Champagne'):COLOURS)[1],rego:chance(.5)?ri(1,11):0,plate:pick(PL)+pick(PL)+pick(PL)+' '+ri(10,99)+pick(PL),comps,app,known,faults,hist:clamp(rnd(0,1)*(mean/65)),matching:chance(mean>55?.85:.6),paintOrig:chance(.5),dirt:clamp(1.15-mean/90+rnd(-.1,.2)),mods:{},cost:newCost(),seed:ri(1,1e6),work:0,before:null,bought:0}}
-export function pickModel(f){const pool=MODELS.filter(f);const w=pool.map(m=>[1,.8,.55,.34,.16,.06][m.rarity]);let r=rnd(w.reduce((a,b)=>a+b,0));for(let i=0;i<pool.length;i++)if((r-=w[i])<=0)return pool[i];return pool[0]||MODEL.ba}
+  return{id:id(),m:m.id,year:yr,km:Math.round(k),color:BUNDLE[m.id]?.color||pick(m.exotic?COLOURS.filter(c=>c[0]!=='Champagne'):COLOURS)[1],rego:chance(.5)?ri(1,11):0,plate:pick(PL)+pick(PL)+pick(PL)+' '+ri(10,99)+pick(PL),comps,app,known,faults,hist:clamp(rnd(0,1)*(mean/65)),matching:chance(mean>55?.85:.6),paintOrig:chance(.5),dirt:clamp(1.15-mean/90+rnd(-.1,.2)),mods:{},cost:newCost(),seed:ri(1,1e6),work:0,before:null,bought:0}}
+export function pickModel(f){const pool=MODELS.filter(f);const w=pool.map(m=>[1,.8,.55,.34,.16,.06][m.rarity]*(BUNDLE[m.id]?3:1));let r=rnd(w.reduce((a,b)=>a+b,0));for(let i=0;i<pool.length;i++)if((r-=w[i])<=0)return pool[i];return pool[0]||MODEL.ba}
 const inc=p=>(easy()?2:1)*step(p);
 const step=p=>p<5e3?100:p<2e4?250:p<6e4?500:p<15e4?1e3:p<5e5?5e3:p<2e6?1e4:5e4;
 export {inc};

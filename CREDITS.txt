@@ -1,0 +1,21 @@
+3D vehicle models from Sketchfab
+Licensed CC Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: textures and geometry compressed or simplified for phones, resized in game, and some repainted.
+
+BMW E30: "Low Poly Car - BMW E30 1985 White" by ROH3D (@roh3d) - https://sketchfab.com/3d-models/9dea494b447e442fafbddfc7eccbf158
+Camaro 1967: "1967_chevrolet_camaro_ss_350_coupe" by 007 (@tangwang920) - https://sketchfab.com/3d-models/c2f0824f0cd845dcbb128698b3a3c9b4
+Charger 1970: "Dodge Charger RT_Low Poly" by BedoyaCamilo - https://sketchfab.com/3d-models/2f2d42abdc424940aef478e62933b7a4
+Mustang 1965: "1965 Ford Mustang Convertible" by Kristian LaGrange (@kristian123) - https://sketchfab.com/3d-models/05f2a294087541ab82f681136d134344
+Mustang 1967: "'67 Mustang (High poly)" by Nick Broad (@nickbroad) - https://sketchfab.com/3d-models/4223fcc87baa4ac58be2910a5367d7d0
+Ranger: "Ford Ranger Offroad" by CursedCrown - https://sketchfab.com/3d-models/7c94a52bf2f14060bd054f51f7b06d19
+VE Commodore: "ve commodore" by Clomey - https://sketchfab.com/3d-models/4293890256c946b2af32e1c4ddfddf2c
+Civic EG6: "1991 Honda Civic EG6" by rifdanzz - https://sketchfab.com/3d-models/f81da34570b145deb463fa091604d251
+Defender 90: "Land Rover Defender 90 Lowpoly" by kekomag - https://sketchfab.com/3d-models/88e5f30687ec4d508cebafa876e014d6
+MX-5 race car: "Mazda MX5 Race Car" by Peter.Stephan - https://sketchfab.com/3d-models/0274225dde57412289e22a2f0febd847
+350Z: "Nissan 350Z" by Blue3D (@Blueberry12) - https://sketchfab.com/3d-models/0b6b898a28364c389b0ac82e9b476f1a
+Silvia S13: "1992 Nissan Silvia S13" by bagged_ls (@lstance) - https://sketchfab.com/3d-models/6fa8f1948f954e3b980b5e96f203815a
+911 RWB: "Porsche 911 RAUH-Welt [FREE]" by autoNgraphic - https://sketchfab.com/3d-models/0e1f5e1c0ddc4c3f88b8484461146a79
+WRX STI: "Subaru Impreza WRX STi 2004 Custom" by MAC ULT ARTS (@MACULTARTS) - https://sketchfab.com/3d-models/08296bc950364621b6174a3078bb19e0
+Tow truck: "Lightbody '90 MD Tow Truck - Low poly model" by Daniel Zhabotinsky - https://sketchfab.com/3d-models/5cba208001c64e8ea164f89e4dde91e7
+Hilux: "Toyota Hilux 2007" by David_Holiday - https://sketchfab.com/3d-models/0234ebed01ee4b87affed0e58673247e
+LandCruiser 300: "Toyota Landcruiser V8 2022" by JeanWallace10 - https://sketchfab.com/3d-models/1cf2904171374f63ab977e93b56506d3
+Supra: "Toyota Supra mk4" by Black Snow (@BlackSnow02) - https://sketchfab.com/3d-models/8bebdee25b774067929bb33e648533ac

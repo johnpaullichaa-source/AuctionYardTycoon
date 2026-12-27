@@ -1,4 +1,5 @@
 // VIEWER: studio scene, 360 degree camera, repair animation, thumbnails and imported 3D models
+import {BUNDLE} from './bundle.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -61,7 +62,7 @@ export function unmount(){host=null;onPick=null;R?.domElement.remove();cancelAni
 function resize(){if(!host)return;const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;const p=Math.min(devicePixelRatio||1,quality==='high'?2:quality==='medium'?1.5:1);if(R.domElement._w===w&&R.domElement._h===h&&R.domElement._p===p)return;Object.assign(R.domElement,{_w:w,_h:h,_p:p});R.setPixelRatio(p);R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
 const appearance=c=>({...c.comps,dirt:c.dirt});
 export function show(c,o={}){if(!R)return;const v=o.state||appearance(c),k=c.id+JSON.stringify([c.mods,c.color,c.m]);
-  if(cur?.k!==k||o.force){if(car){scene.remove(car);car.userData.dispose()}car=models.get(c.m)?importedCar(c):buildCar(c);scene.add(car);cur={k,c,v:{...v}};car.userData.look(v);const s=car.userData.s;room.blob.scale.set(((s.tl2?s.nz-s.tl2:s.L)+.5),s.W+.5,1);room.blob.position.x=s.tl2?(s.nz+s.tl2)/2:(s.nz+s.tl)/2;setView(o.view||'threeq',true)}
+  if(cur?.k!==k||o.force){if(car){scene.remove(car);car.userData.dispose()}car=models.get(c.m)?importedCar(c):buildCar(c);scene.add(car);cur={k,c,v:{...v}};if(wanted(c.m))need(c.m).then(()=>{if(cur?.k===k&&models.has(c.m))show(c,{...o,force:true,view})});car.userData.look(v);const s=car.userData.s;room.blob.scale.set(((s.tl2?s.nz-s.tl2:s.L)+.5),s.W+.5,1);room.blob.position.x=s.tl2?(s.nz+s.tl2)/2:(s.nz+s.tl)/2;setView(o.view||'threeq',true)}
   else if(o.animate){tween={a:{...(o.from||cur.v)},b:{...v},t:0,d:o.ms||1800};cur.v={...v};car.userData.look(tween.a)}else{tween=null;cur.v={...v};car.userData.look(v)}}
 export function peek(v){if(car)car.userData.look(v)}
 const portrait=()=>cam.aspect<1.15;
@@ -87,7 +88,7 @@ export const stop=()=>{cancelAnimationFrame(raf);raf=1};
 // ---- thumbnails: small renders for cards
 const TC=new Map();let tq=[],trt,tcv,tscene,tcam,busy=false;
 export const thumbKey=c=>c.m+c.color+c.seed+JSON.stringify(c.mods)+['panels','paint','lights','glass','tyres','wheels'].map(k=>Math.round(c.comps[k]/6)).join('.')+Math.round(c.dirt*8)+(models.has(c.m)?'I':'');
-export function thumb(img,c){const k=thumbKey(c),h=TC.get(k);if(h){img.src=h;img.classList.add('in');return}if(!R)return;tq.push({img,c,k});if(!busy){busy=true;setTimeout(runQ,30)}}
+export function thumb(img,c){if(wanted(c.m)){need(c.m).then(()=>thumb(img,c));return}const k=thumbKey(c),h=TC.get(k);if(h){img.src=h;img.classList.add('in');return}if(!R)return;tq.push({img,c,k});if(!busy){busy=true;setTimeout(runQ,30)}}
 function runQ(){const j=tq.shift();if(!j){busy=false;return}if(!j.img.isConnected){runQ();return}
   let u=TC.get(j.k);if(!u){u=snap(j.c);TC.set(j.k,u);if(TC.size>90)TC.delete(TC.keys().next().value)}j.img.src=u;j.img.classList.add('in');setTimeout(runQ,16)}
 export function snap(c,w=560,h=320,ang='threeq',state){if(!tscene){tscene=new T.Scene();tscene.environment=env;tscene.environmentIntensity=1;tscene.background=null;const k=new T.DirectionalLight('#fff4e8',2);k.position.set(3,6,4);tscene.add(k);const f=new T.Mesh(new T.PlaneGeometry(1,1),room.blob.material.clone());f.material.opacity=1;f.rotation.x=-Math.PI/2;tscene.add(f);tscene.userData.f=f;tcam=new T.PerspectiveCamera(24,w/h,.1,60);}
@@ -99,13 +100,18 @@ function shoot(sc,cm,w,h){trt??=new T.WebGLRenderTarget(w,h,{samples:4,colorSpac
   for(let y=0;y<h;y++)for(let q=0;q<w;q++){const i=((h-1-y)*w+q)*4,o=(y*w+q)*4;im.data[o]=LUT[px[i]];im.data[o+1]=LUT[px[i+1]];im.data[o+2]=LUT[px[i+2]];im.data[o+3]=px[i+3]}x.putImageData(im,0,0);return tcv.toDataURL('image/webp',.86)}
 let LUT;
 // ---- imported models: the player supplies a licensed .glb per vehicle, kept in this browser only
-export const models=new Map();const DB='ayt-models';
+export const models=new Map();
+const loading=new Map(),failed=new Set();
+// load a bundled model the first time a car needs it
+const wanted=m=>!!BUNDLE[m]&&!models.has(m)&&!failed.has(m);
+function need(mid){const B=BUNDLE[mid];let p=loading.get(B.file);if(!p){p=fetch(B.file).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(parse).then(g=>g.scene);loading.set(B.file,p)}
+  return p.then(scene=>{if(!models.has(mid))models.set(mid,{scene,flip:!!B.flip,paint:B.paint})}).catch(e=>{console.warn('model',mid,e);failed.add(mid);loading.delete(B.file)})}const DB='ayt-models';
 const idb=(mode,f)=>new Promise((res,rej)=>{const o=indexedDB.open(DB,1);o.onupgradeneeded=()=>o.result.createObjectStore('m');o.onerror=()=>rej(o.error);o.onsuccess=()=>{const t=o.result.transaction('m',mode),r=f(t.objectStore('m'));t.oncomplete=()=>{res(r?.result);o.result.close()};t.onerror=()=>rej(t.error)}});
 function parse(buf){const L=new GLTFLoader();L.register(p=>{p.textureLoader=new T.TextureLoader(p.options.manager);return{name:'AYT_textures'}});return new Promise((a,b)=>L.parse(buf,'',a,b))}
-export async function importModel(mid,file,flip){const buf=await file.arrayBuffer(),g=await parse(buf);models.set(mid,{scene:g.scene,flip:!!flip});TC.clear();cur=null;try{await idb('readwrite',s=>s.put({buf,flip:!!flip},mid));return'saved'}catch{return'session'}}
+export async function importModel(mid,file,flip){const buf=await file.arrayBuffer(),g=await parse(buf);models.set(mid,{scene:g.scene,flip:!!flip,custom:true});TC.clear();cur=null;try{await idb('readwrite',s=>s.put({buf,flip:!!flip},mid));return'saved'}catch{return'session'}}
 export async function removeModel(mid){models.delete(mid);TC.clear();cur=null;try{await idb('readwrite',s=>s.delete(mid))}catch{}}
-export async function loadModels(){try{const ks=await idb('readonly',s=>s.getAllKeys());for(const k of ks||[]){const v=await idb('readonly',s=>s.get(k));const g=await parse(v.buf);models.set(k,{scene:g.scene,flip:v.flip})}if(ks?.length){TC.clear();cur=null}return ks?.length||0}catch{return 0}}
-function importedCar(c){const base=buildCar(c),D=base.userData,s=D.s,src=models.get(c.m),G=new T.Group(),I=src.scene.clone(true);const b=new T.Box3().setFromObject(I),z=b.getSize(new T.Vector3());if(z.z>z.x)I.rotation.y=Math.PI/2;if(src.flip)I.rotation.y+=Math.PI;
-  const w=new T.Group();w.add(I);w.updateMatrixWorld(true);const b2=new T.Box3().setFromObject(w),z2=b2.getSize(new T.Vector3()),L=(s.tl2?s.nz-s.tl2:s.L),k=L/z2.x;w.scale.setScalar(k);w.position.set((s.nz+(s.tl2??s.tl))/2-(b2.min.x+b2.max.x)/2*k,-b2.min.y*k,-(b2.min.z+b2.max.z)/2*k);G.add(w);
-  const ms=[];I.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.material=(Array.isArray(o.material)?o.material[0]:o.material).clone();ms.push({m:o.material,c:o.material.color?.clone(),r:o.material.roughness??.5})}});const DC=new T.Color('#4a3d2c');
+export async function loadModels(){try{const ks=await idb('readonly',s=>s.getAllKeys());for(const k of ks||[]){const v=await idb('readonly',s=>s.get(k));const g=await parse(v.buf);models.set(k,{scene:g.scene,flip:v.flip,custom:true})}if(ks?.length){TC.clear();cur=null}return ks?.length||0}catch{return 0}}
+function importedCar(c){const base=buildCar(c),D=base.userData,s=D.s,src=models.get(c.m),G=new T.Group(),I=src.scene.clone(true);const b=new T.Box3().setFromObject(I,true),z=b.getSize(new T.Vector3());if(z.z>z.x)I.rotation.y=Math.PI/2;if(src.flip)I.rotation.y+=Math.PI;
+  const w=new T.Group();w.add(I);w.updateMatrixWorld(true);const b2=new T.Box3().setFromObject(w,true),z2=b2.getSize(new T.Vector3()),L=(s.tl2?s.nz-s.tl2:s.L),k=L/z2.x;w.scale.setScalar(k);w.position.set((s.nz+(s.tl2??s.tl))/2-(b2.min.x+b2.max.x)/2*k,-b2.min.y*k,-(b2.min.z+b2.max.z)/2*k);G.add(w);
+  const ms=[];I.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.material=(Array.isArray(o.material)?o.material[0]:o.material).clone();if(src.paint&&o.material.name===src.paint){o.material.map=null;o.material.color.set(c.color);o.material.metalness=Math.min(o.material.metalness,.45);o.material.roughness=Math.max(o.material.roughness,.32)}ms.push({m:o.material,c:o.material.color?.clone(),r:o.material.roughness??.5})}});const DC=new T.Color('#4a3d2c');
   base.visible=false;G.add(base);G.userData={...D,imported:true,look(v){D.look(v);const q=clamp((86-(v.paint??80))/72)*.45+(v.dirt||0)*.5;for(const o of ms)if(o.c){o.m.color.copy(o.c).lerp(DC,clamp(q));o.m.roughness=lerp(o.r,.95,clamp(q))}},open(v){const inside=v>.4||view==='under';base.visible=inside;w.visible=!inside;D.open(v)}};return G}
