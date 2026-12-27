@@ -31,7 +31,7 @@ export function borrow(n){if(n>0){n=Math.min(n,loanMax()-G.S.loan);if(n<=0)retur
 export function nextDay(){const S=G.S;S.day++;
   const arrived=S.orders.filter(p=>p.due<=S.day);if(arrived.length){S.parts.push(...arrived);S.orders=S.orders.filter(p=>p.due>S.day);news(`${arrived.length} part${arrived.length>1?'s':''} arrived.`,'up')}
   workDay();
-  tx('rent',-rent(),'Workshop rent and power',true);const w=S.staff.reduce((a,s)=>a+s.wage,0);if(w)tx('wages',-w,'Staff wages',true);if(S.loan)tx('interest',-Math.ceil(S.loan*.0006),'Loan interest',true);
+  tx('rent',-rent(),'Workshop rent and power',true);if(up('mechanic')&&!S.mechOff)tx('wages',-80,'Mechanic wages',true);const w=S.staff.reduce((a,s)=>a+s.wage,0);if(w)tx('wages',-w,'Staff wages',true);if(S.loan)tx('interest',-Math.ceil(S.loan*.0006),'Loan interest',true);
   for(const c of S.cars)if(c.rego&&S.day%30===0)c.rego--;
   tickMarket();if(S.mode==='career'||S.mode==='profit')randomEvent();
 
