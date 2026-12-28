@@ -9,7 +9,7 @@ writeoff:{name:'Repaired write-off',k:.7,txt:'It was written off and patched up.
 finance:{name:'Money owing',k:1,txt:'The owner never paid it off. You pay what is owing when you sell it.'}};
 export function maybeLemon(c,value){if(!hard()||!chance(.2))return;const type=pick(['clocked','writeoff','finance']);
   c.lemon={type,owe:type==='finance'?Math.round(value*rnd(.12,.22)/50)*50:0}}
-export const lemonFactor=c=>c.lemon&&c.lemonKnown?LEMONS[c.lemon.type].k:1;
+export const lemonFactor=c=>(c.lemon&&c.lemonKnown?LEMONS[c.lemon.type].k:1)*(c.fake&&c.fakeKnown?.4:1)*(c.legend?12:1);
 export const owing=c=>c.lemon&&c.lemonKnown?c.lemon.owe:0;
 export const lemonLine=c=>{const L=LEMONS[c.lemon.type];return c.lemon.type==='finance'?`${L.name}: ${aud(c.lemon.owe)}. ${L.txt}`:`${L.name}. ${L.txt}`};
 export const checkPrice=value=>Math.round(clamp(value*.006,60,900)/10)*10;

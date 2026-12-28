@@ -10,7 +10,7 @@ export function tx(cat,amt,note,force){ // amt<0 is spending; refuses to overspe
 export const newCost=()=>({purchase:0,fee:0,inspection:0,parts:0,labour:0,custom:0,sell:0});
 export const invested=c=>Object.values(c.cost).reduce((a,b)=>a+b,0);
 export const auctionFee=p=>Math.round(Math.min(150,50+p*.01)+p*.025);        // $18,000 hammer price = $600
-export const stockCars=()=>[...G.S.cars,...(G.S.trophies||[])].reduce((a,c)=>a+invested(c),0);
+export const stockCars=()=>[...G.S.cars,...(G.S.trophies||[]),...(G.S.room||[]),...(G.S.ship||[])].reduce((a,c)=>a+invested(c),0);
 export const stockParts=()=>[...G.S.parts,...G.S.orders].reduce((a,p)=>a+p.cost,0);
 export const upgradesSpent=()=>-(G.S.totals.upgrade||0);
 export function pnl(){const t=G.S.totals,S=G.S;

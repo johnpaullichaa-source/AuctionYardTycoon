@@ -1,3 +1,4 @@
+import {parking} from './core.js';
 import * as P from './pro.js';
 // GAME FLOW: new games, modes, day cycle, staff, save and load
 import {G,rnd,ri,pick,chance,id,up,news,emit,aud,bays,staffMax,REP,repLevel} from './core.js';
@@ -32,6 +33,7 @@ export function borrow(n){if(n>0){n=Math.min(n,loanMax()-G.S.loan);if(n<=0)retur
 export function nextDay(){const S=G.S;S.day++;
   const arrived=S.orders.filter(p=>p.due<=S.day);if(arrived.length){S.parts.push(...arrived);S.orders=S.orders.filter(p=>p.due>S.day);news(`${arrived.length} part${arrived.length>1?'s':''} arrived.`,'up')}
   workDay();
+  P.newDay(parking());
   tx('rent',-rent(),'Workshop rent and power',true);if(up('mechanic')&&!S.mechOff)tx('wages',-80,'Mechanic wages',true);const w=S.staff.reduce((a,s)=>a+s.wage,0);if(w)tx('wages',-w,'Staff wages',true);if(S.loan)tx('interest',-P.interest(),'Loan interest',true);
   for(const c of S.cars)if(c.rego&&S.day%30===0)c.rego--;
   tickMarket();if(S.mode==='career')randomEvent();
@@ -41,7 +43,7 @@ export function nextDay(){const S=G.S;S.day++;
   if(S.day%7===0)hirePool();
   S.worth.push(Math.round(S.cash-S.loan+S.cars.reduce((a,c)=>a+trueValue(c)*.92,0)));if(S.worth.length>120)S.worth.shift();
   checkEnd();save()}
-export function checkEnd(){const S=G.S;if(S.over)return;const m=MODES[S.mode],broke=S.cash<1500&&!S.cars.length&&!S.trophies?.length;
+export function checkEnd(){const S=G.S;if(S.over||S.room?.length||S.ship?.length)return;const m=MODES[S.mode],broke=S.cash<1500&&!S.cars.length&&!S.trophies?.length;
   if(S.mode==='bargain'){if(S.stats.sold>=m.cars||broke)finishMode()}
   else if(S.mode==='rescue'){if(S.stats.sold||broke)finishMode()}
   else if(S.mode==='race'){if(S.cash-S.loan>=m.target||broke)finishMode()}
@@ -61,7 +63,7 @@ const slot=mode=>mode==='career'?KEY:KEY+'-challenge';
 export function save(){if(!G.S)return false;try{localStorage.setItem(slot(G.S.mode),pack());return true}catch{return false}}
 export function hasSave(ch){try{const s=JSON.parse(localStorage.getItem(ch?KEY+'-challenge':KEY));return s&&MODES[s.mode]&&!s.over?{day:s.day,cash:s.cash,mode:s.mode}:null}catch{return null}}
 const valid=s=>s&&s.v===1&&MODES[s.mode]&&Array.isArray(s.cars)&&s.market&&typeof s.cash==='number';
-function wake(s){G.S=s;s.lots.forEach(l=>{if(l.ends<Date.now()+6e4)l.ends=Date.now()+rnd(2,9)*6e4});return true}
+function wake(s){G.S=s;s.lots=s.lots.filter(l=>l.yard!=='impound');s.lots.forEach(l=>{if(l.ends<Date.now()+6e4)l.ends=Date.now()+rnd(2,9)*6e4});return true}
 export function load(raw,ch){try{const s=raw||JSON.parse(localStorage.getItem(ch?KEY+'-challenge':KEY));return valid(s)?wake(s):false}catch{return false}}
 export const wipe=()=>{try{localStorage.removeItem(slot(G.S?.mode||'career'))}catch{}};
 export const exportCode=()=>btoa(unescape(encodeURIComponent(pack())));
