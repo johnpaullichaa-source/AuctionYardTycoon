@@ -27,19 +27,9 @@ export function fuss(c,b){if(!picky())return b;const say=t=>b.chat.push({t});
 // ---- rival dealer
 export const RIVAL='Tariq';
 export const rivalOn=()=>at(RIVAL_LV);
-export const ROUND=5;
-export const rival=()=>G.S.duel??={sales:0,you:0,him:0,wins:0,losses:0};
-const hisDeal=()=>[3e3,5e3,8e3,12e3][Math.min(3,Math.max(0,repLevel()-RIVAL_LV))];
-export const prize=()=>5000*Math.max(1,repLevel()-RIVAL_LV+1);
 // he turns up to chase the better cars
 export function joinBidding(bidders,cap){if(!rivalOn()||!chance(.4))return;
   bidders.push({name:RIVAL,rival:true,fem:false,look:RIVAL+'77',paddle:7,type:'aggressive',max:cap*rnd(.9,1.1),heat:1,out:false})}
-export const rivalTook=()=>{if(rivalOn())rival().him+=Math.round(hisDeal()*rnd(.3,.7))};
-// after each of your sales; returns a result when the round ends
-export function duelSale(profit){if(!rivalOn())return null;const d=rival();d.sales++;d.you+=Math.round(profit);d.him+=Math.round(hisDeal()*rnd(.5,1.4));
-  if(d.sales<ROUND)return null;const won=d.you>d.him,res={won,you:d.you,him:d.him,prize:prize()};
-  if(won){d.wins++;tx('bonus',res.prize,'Beat '+RIVAL);G.S.rep+=15}else{d.losses++;G.S.rep=Math.max(0,G.S.rep-15)}
-  news(won?`You beat ${RIVAL} this round.`:`${RIVAL} beat you this round.`,won?'up':'down');d.sales=d.you=d.him=0;return res}
 // ---- stolen cars
 export const stolenOn=()=>at(STOLEN_LV);
 export function maybeStolen(l){if(!stolenOn()||l.car.lemon||!chance(.08))return;l.car.stolen=true;

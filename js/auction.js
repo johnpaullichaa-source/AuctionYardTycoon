@@ -98,5 +98,4 @@ export function tickSale(A,dt){if(A.done)return null;let ev=null;A.t-=dt;A.next-
   if(A.t<=0){A.done=!A.leader?'passed':A.mode==='sell'?(A.price>=A.reserve?'sold':'reserve'):A.leader==='you'?'won':'lost';ev='hammer'}return ev}
 export function settle(A){const S=G.S,l=A.lot;S.lots=S.lots.filter(x=>x!==l);
   if(A.done==='won'){const c=l.car,fee=auctionFee(A.price);tx('purchase',-A.price,title(c));tx('fees',-fee,'Buyer fee: '+title(c));c.cost.purchase=A.price;if(c.hidden){delete c.hidden;c.fromImpound=true}c.cost.fee=fee;c.bought=S.day;if(c.lemon){if(!c.lemonKnown)c.surprise=true;c.lemonKnown=true}H.noteBuy(M(c).body);S.cars.push(c);S.stats.bought++;news(`Bought the ${title(c)} for ${aud(A.price)}.`,'up');return c}
-  if(A.leader?.rival)P.rivalTook();
   dropInspection(l);if(YARDS[l.yard]&&!l.nt){S.lots.push(makeLot(l.yard));starter()}return null}
