@@ -3,6 +3,7 @@ import {G,rnd,pick,chance,clamp,id,news,aud,repLevel,emit} from './core.js';
 import {M,trueValue,avg,compsOf} from './valuation.js';
 import {tx,invested,carReport} from './finance.js';
 import {title} from './repair.js';
+import {owing} from './hard.js';
 export const CHANNELS={
 public:{name:'Public auction',fee:v=>Math.min(250,80+v*.02)+v*.06,time:'Sells live tonight',ret:'75% to 105% of value',rep:1},
 private:{name:'Private buyer',fee:v=>120,time:'1 to 12 days',ret:'85% to 105% of value',rep:1},
@@ -10,7 +11,7 @@ dealer:{name:'Dealer trade-in',fee:v=>0,time:'Instant',ret:'70% to 78% of value'
 enth:{name:'Enthusiast auction',fee:v=>400+v*.08,time:'Sells live tonight',ret:'90% to 130% of value',rep:2}};
 export const enthOK=c=>{const m=M(c);return m.tags.some(t=>['jdm','muscle','collector','exotic','euro'].includes(t))&&avg(c,k=>c.comps[k])>=78};
 export const dealerOffer=c=>Math.round(trueValue(c)*(.70+(c.seed%80)/1000)/50)*50;
-export function sell(c,price,fee,how){const S=G.S;fee=Math.round(fee);c.cost.sell=fee;tx('sale',price,`${how}: ${title(c)}`);if(fee)tx('sellfee',-fee,'Selling fee: '+title(c),true);
+export function sell(c,price,fee,how){const S=G.S;fee=Math.round(fee+owing(c));c.cost.sell=fee;tx('sale',price,`${how}: ${title(c)}`);if(fee)tx('sellfee',-fee,'Selling fee: '+title(c),true);
   const r=carReport(c,price),q=avg(c,k=>c.comps[k]);S.cogs+=r.inv;S.cars=S.cars.filter(x=>x!==c);S.jobs=S.jobs.filter(j=>j.vid!==c.id);
   const before=repLevel(),gain=Math.round(3+(q>80?8:q>65?4:0)+(c.work>=3?6:0)+M(c).rarity*2+(r.profit>0?Math.min(14,r.profit/1500):-3));S.rep=Math.max(0,S.rep+gain);
   S.stats.sold++;if(r.profit>(S.stats.best?.p??-1e9))S.stats.best={p:r.profit,t:title(c)};if(r.profit<(S.stats.worst?.p??1e9))S.stats.worst={p:r.profit,t:title(c)};

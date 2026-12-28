@@ -3,6 +3,7 @@ import {G,clamp,up} from './core.js';
 import {MODEL} from './vehicles.js';
 import {COMPS,COMP_IDS,CUSTOM,EXTERNAL} from './parts.js';
 import {demand} from './market.js';
+import {lemonFactor} from './hard.js';
 export const M=c=>MODEL[c.m];
 export const compsOf=m=>COMP_IDS.filter(c=>c!=='turbo'||m.turbo);
 const loss=x=>1-Math.pow(clamp(x/86),1.25);
@@ -20,7 +21,7 @@ export function modCost(m,k,i){return Math.round(CUSTOM[k][i][2]*1100*Math.sqrt(
 export function modValue(c){const m=M(c);let v=0;for(const k in c.mods){const i=CUSTOM[k].findIndex(o=>o[0]===c.mods[k]);if(i>0)v+=modCost(m,k,i)}
   const love=m.cls===9?-.35:[3,4,6].includes(m.cls)||m.id==='xr6t'?1.12:m.tags.includes('ute')?.95:m.cls===8?.2:.5; return v*love;}
 export function valueWith(c,get){const f=factors(c,get);
-  return Math.max(f.base*.09,f.base*f.year*f.km*f.mech*f.body*f.hist*f.resto*f.demand*f.rarity*f.orig+f.mods);}
+  return Math.max(f.base*.09,f.base*f.year*f.km*f.mech*f.body*f.hist*f.resto*f.demand*f.rarity*f.orig*lemonFactor(c)+f.mods);}
 export const trueValue=c=>valueWith(c,k=>c.comps[k]);
 export const knownValue=c=>valueWith(c,seen(c));
 export const restored=(c,min=90)=>valueWith(c,k=>Math.max(min,seen(c)(k)));

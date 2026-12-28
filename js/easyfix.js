@@ -1,6 +1,7 @@
 // EASY FIX: turns 29 components into at most ten plain repair jobs with one price each
 import {G,up,clamp,news} from './core.js';
 import {COMPS,EXTERNAL} from './parts.js';
+import {owing,cheapPrice} from './hard.js';
 import {M,seen,valueWith,compsOf} from './valuation.js';
 import {tx,invested,auctionFee} from './finance.js';
 import {snapshot,title} from './repair.js';
@@ -38,11 +39,12 @@ export const hasScanner=()=>G.S.mode!=='career'||!!(up('scanner')||up('scout'));
 export const unscanned=c=>Object.keys(c.comps).some(k=>!EXTERNAL.includes(k)&&!c.known[k]);
 export const scan=c=>{for(const k in c.comps)if(!EXTERNAL.includes(k)){c.known[k]=1;c.app[k]=c.comps[k]}};
 export const faults=c=>fixList(c,look(c)).filter(j=>['engine','cool','elec','gear','ride'].includes(j.id));
-export function goodUpTo(c){const o=outlook(c),unk=compsOf(M(c)).some(k=>!c.known[k]);const best=Math.max(net(o.val*.95)-o.cost,net(o.asis*.95))*(unk?.84:.88)-150;return Math.max(0,Math.floor(best/1.025/100)*100)}
-export function applyFix(c,list){const n=total(list);if(!list.length)return{err:'Pick at least one repair.'};if(G.S.cash<n)return{err:`You need $${(n-G.S.cash).toLocaleString('en-AU')} more. Untick a repair or sell another car.`};
+export function goodUpTo(c){const o=outlook(c),unk=compsOf(M(c)).some(k=>!c.known[k]);const best=Math.max(net(o.val*.95)-o.cost,net(o.asis*.95))*(unk?.84:.88)-150-owing(c);return Math.max(0,Math.floor(best/1.025/100)*100)}
+export function applyFix(c,list,cheap){const n=cheap?cheapPrice(total(list)):total(list);if(!list.length)return{err:'Pick at least one repair.'};if(G.S.cash<n)return{err:`You need $${(n-G.S.cash).toLocaleString('en-AU')} more. Untick a repair or sell another car.`};
   const full=list.length===fixList(c).length,parts=Math.round(n*.55);tx('parts',-parts,'Repair parts: '+title(c));tx('labour',-(n-parts),'Repair labour: '+title(c));c.cost.parts+=parts;c.cost.labour+=n-parts;c.before??=snapshot(c);c.listed=null;
   for(const j of list)for(const k of j.ks){if(k==='paint'&&c.comps[k]<45)c.paintOrig=false;c.comps[k]=c.app[k]=Math.max(FIXED,c.comps[k]);c.known[k]=1}
   if(full)for(const k in c.comps)c.comps[k]=c.app[k]=Math.max(TUNE,c.comps[k]);
+  const ks=list.flatMap(j=>j.ks);c.cheap=(c.cheap||[]).filter(k=>!ks.includes(k));if(cheap)c.cheap.push(...list.map(j=>j.ks[0]));
   c.dirt=0;c.work+=list.length;news(`${title(c)}: ${list.length} repair${list.length>1?'s':''} finished.`,'up');return{ok:1,n}}
 export const reveal=c=>{for(const k in c.comps){c.known[k]=1;c.app[k]=c.comps[k]}};
 export const checkCost=c=>up('scout')?0:Math.max(50,Math.round(M(c).value*.008/10)*10);
