@@ -1,3 +1,4 @@
+import * as P from './pro.js';
 // GAME FLOW: new games, modes, day cycle, staff, save and load
 import {G,rnd,ri,pick,chance,id,up,news,emit,aud,bays,staffMax,REP,repLevel} from './core.js';
 import {initMarket,tickMarket,randomEvent,newContract} from './market.js';
@@ -26,12 +27,12 @@ export function hire(h){if(G.S.staff.length>=staffMax())return{err:'No room for 
 export function fire(s){if(G.S.jobs.some(j=>j.who===s.id))return{err:'Let them finish their jobs first.'};G.S.staff=G.S.staff.filter(x=>x!==s);return{ok:1}}
 export const rent=()=>55+up('workshop')*45+up('storage')*15;
 export function buyUpgrade(u){const l=up(u.id);if(u.rep&&repLevel()<u.rep)return{err:`Unlocks at level ${u.rep}.`};if(l>=u.max)return{err:'Fully upgraded.'};if(!tx('upgrade',-u.cost[l],`${u.name} level ${l+1}`))return{err:`You need ${aud(u.cost[l])}.`};G.S.up[u.id]=l+1;return{ok:1}}
-export const loanMax=()=>Math.max(0,1e4+G.S.rep*250);
+export const loanMax=()=>P.bankOpen()?P.bankLimit():Math.max(0,1e4+G.S.rep*250);
 export function borrow(n){if(n>0){n=Math.min(n,loanMax()-G.S.loan);if(n<=0)return{err:'You are at your loan limit.'};G.S.loan+=n;tx('loan',n,'Bank loan')}else{n=Math.min(-n,G.S.loan,Math.max(0,G.S.cash));if(n<=0)return{err:'Nothing to repay.'};G.S.loan-=n;tx('loan',-n,'Loan repayment')}return{ok:1}}
 export function nextDay(){const S=G.S;S.day++;
   const arrived=S.orders.filter(p=>p.due<=S.day);if(arrived.length){S.parts.push(...arrived);S.orders=S.orders.filter(p=>p.due>S.day);news(`${arrived.length} part${arrived.length>1?'s':''} arrived.`,'up')}
   workDay();
-  tx('rent',-rent(),'Workshop rent and power',true);if(up('mechanic')&&!S.mechOff)tx('wages',-80,'Mechanic wages',true);const w=S.staff.reduce((a,s)=>a+s.wage,0);if(w)tx('wages',-w,'Staff wages',true);if(S.loan)tx('interest',-Math.ceil(S.loan*.0006),'Loan interest',true);
+  tx('rent',-rent(),'Workshop rent and power',true);if(up('mechanic')&&!S.mechOff)tx('wages',-80,'Mechanic wages',true);const w=S.staff.reduce((a,s)=>a+s.wage,0);if(w)tx('wages',-w,'Staff wages',true);if(S.loan)tx('interest',-P.interest(),'Loan interest',true);
   for(const c of S.cars)if(c.rego&&S.day%30===0)c.rego--;
   tickMarket();if(S.mode==='career')randomEvent();
 
