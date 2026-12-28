@@ -4,6 +4,7 @@ import {BUNDLE} from './bundle.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {buildCar} from './car3d.js';
 import {clamp,lerp} from './core.js';
 import {makePerson,givePaddle,animate} from './people.js';
@@ -114,7 +115,7 @@ const bid=m=>m.replace('!',''),wanted=m=>!!BUNDLE[bid(m)]&&!models.has(m)&&!fail
 function need(mid){const B=BUNDLE[bid(mid)],file=mid.endsWith('!')?B.wreck:B.file;let p=loading.get(file);if(!p){p=fetch(file).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(parse).then(g=>g.scene);loading.set(file,p)}
   return p.then(scene=>{if(!models.has(mid))models.set(mid,{scene,flip:!!B.flip,paint:B.paint,fix:B.fix})}).catch(e=>{console.warn('model',mid,e);failed.add(mid);loading.delete(file)})}const DB='ayt-models';
 const idb=(mode,f)=>new Promise((res,rej)=>{const o=indexedDB.open(DB,1);o.onupgradeneeded=()=>o.result.createObjectStore('m');o.onerror=()=>rej(o.error);o.onsuccess=()=>{const t=o.result.transaction('m',mode),r=f(t.objectStore('m'));t.oncomplete=()=>{res(r?.result);o.result.close()};t.onerror=()=>rej(t.error)}});
-function parse(buf){const L=new GLTFLoader();L.register(p=>{p.textureLoader=new T.TextureLoader(p.options.manager);return{name:'AYT_textures'}});return new Promise((a,b)=>L.parse(buf,'',a,b))}
+function parse(buf){const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);L.register(p=>{p.textureLoader=new T.TextureLoader(p.options.manager);return{name:'AYT_textures'}});return new Promise((a,b)=>L.parse(buf,'',a,b))}
 export async function importModel(mid,file,flip){const buf=await file.arrayBuffer(),g=await parse(buf);models.set(mid,{scene:g.scene,flip:!!flip,custom:true});TC.clear();cur=null;try{await idb('readwrite',s=>s.put({buf,flip:!!flip},mid));return'saved'}catch{return'session'}}
 export async function removeModel(mid){models.delete(mid);TC.clear();cur=null;try{await idb('readwrite',s=>s.delete(mid))}catch{}}
 export async function loadModels(){try{const ks=await idb('readonly',s=>s.getAllKeys());for(const k of ks||[]){const v=await idb('readonly',s=>s.get(k));const g=await parse(v.buf);models.set(k,{scene:g.scene,flip:v.flip,custom:true})}if(ks?.length){TC.clear();cur=null}return ks?.length||0}catch{return 0}}
