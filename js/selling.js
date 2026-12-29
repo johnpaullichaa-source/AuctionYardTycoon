@@ -5,6 +5,7 @@ import {tx,invested,carReport} from './finance.js';
 import {title} from './repair.js';
 import {owing} from './hard.js';
 export const CHANNELS={
+house:{name:'Your auction house',fee:v=>0},
 public:{name:'Public auction',fee:v=>Math.min(250,80+v*.02)+v*.06,time:'Sells live tonight',ret:'75% to 105% of value',rep:1},
 private:{name:'Private buyer',fee:v=>120,time:'1 to 12 days',ret:'85% to 105% of value',rep:1},
 dealer:{name:'Dealer trade-in',fee:v=>0,time:'Instant',ret:'70% to 78% of value',rep:1},

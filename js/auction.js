@@ -7,6 +7,7 @@ import {FAULTS,COMPS,EXTERNAL,LIMITS,LEVEL_LIMITS} from './parts.js';
 import {M,compsOf,valueWith,trueValue,knownValue,avg} from './valuation.js';
 import {tx,newCost,auctionFee} from './finance.js';
 import {makeBidders,aiStep} from './ai.js';
+import * as Ah from './house.js';
 import {title} from './repair.js';
 import * as H from './hard.js';
 import {barnFind} from './extras.js';
@@ -56,7 +57,7 @@ function starter(){const S=G.S;if(S.cash>=3e4)return;const ok=l=>stopAt(l.car).g
 export function fillYards(){const S=G.S;for(const y in YARDS){if(!yardOpen(y)||YARDS[y].career&&S.mode!=='career')continue;const n=YARDS[y].n-S.lots.filter(l=>l.yard===y).length;for(let i=0;i<n;i++)S.lots.push(makeLot(y))}
   if(S.fx.rare){S.fx.rare=false;const m=pick(MODELS.filter(m=>m.rarity>=2&&m.value<Math.max(6e4,S.cash*1.6)&&m.cls!==10));const y=m.exotic&&yardOpen('exotic')?'exotic':m.tags.includes('jdm')?'import':'general';const l=makeLot(y,{model:m});l.rare=true;S.lots.unshift(l);news(`Rare find: a ${title(l.car)} just rolled into ${YARDS[y].name}.`,'up')}starter();legendLot()}
 // the legend: one rough, famous car. It keeps coming back until you have restored it.
-function legendLot(){const S=G.S;if(!P.showOpen()||S.legendDone||[...S.cars,...(S.trophies||[]),...(S.room||[]),...S.lots.map(l=>l.car)].some(c=>c.legend))return;
+function legendLot(){const S=G.S;if(!P.showOpen()||S.legendDone||[...S.cars,...(S.trophies||[]),...(S.room||[]),...(S.house||[]),...S.lots.map(l=>l.car)].some(c=>c.legend))return;
   const l=makeLot('dream',{model:MODEL.r34ff,mean:22,fault:1});l.car.legend=true;l.legend=true;l.story='The famous movie car. Sat in a shed for twenty years.';
   const as=valueWith(l.car,k=>l.car.app[k]);l.price=l.start=roundTo(as*.4,inc(as));l.est=[roundTo(as*.9,100),roundTo(as*1.1,100)];S.lots.unshift(l);news('The legend car is up at the Dream car auction.','up')}
 export function orderImport(o){const S=G.S,ship=P.shipping(o.price);if(S.cash<o.price+ship)return{err:`You need ${aud(o.price+ship)}.`};
@@ -84,6 +85,7 @@ export const maxBid=()=>{let p=Math.min(bidLimit(),(G.S.cash-150)/1.025);return 
 export function openSale(l,mode='buy',reserve=0){const knew=l.car.lemonKnown,knewFake=l.car.fakeKnown;if(mode!=='sell')l.car.lemonKnown=l.car.fakeKnown=false;   // the room has not done your homework
   const as=mode==='sell'?trueValue(l.car):valueWith(l.car,k=>l.car.app[k]),worth=mode==='sell'?as:l.mystery?l.guess:Math.max(as*.8+trueValue(l.car)*.2,easy()?goodUpTo(l.car)*EDGE:0);
   l.live=true;const bidders=makeBidders(l,worth,mode);
+  if(mode==='sell'&&l.yard==='house')Ah.heat(bidders,worth);
   if(mode!=='sell'&&!l.starter&&!l.mystery&&H.hard()){if(H.favourite()===M(l.car).body)for(const b of bidders)b.max*=1.07;   // they know what you like
     if(chance(.4)){const b=pick(bidders),cap=goodUpTo(l.car)*rnd(.92,1.08);if(b.max<cap){b.max=cap;b.push=true}}}   // and someone runs you up
   if(mode!=='sell'&&!l.starter&&!l.mystery)P.joinBidding(bidders,goodUpTo(l.car));

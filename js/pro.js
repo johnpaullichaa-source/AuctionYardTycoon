@@ -54,11 +54,11 @@ const WHO=['A collector','A museum buyer','A Dubai collector','A Sydney business
 // called every day: imports land, and collectors look around the showroom
 export function newDay(room){const S=G.S;
   for(const c of[...(S.ship||[])])if(c.due<=S.day&&S.cars.length<room){S.ship=S.ship.filter(x=>x!==c);delete c.due;arrived(c);news(`Your import landed: ${title(c)}.`,'up')}
-  for(const c of S.room||[]){delete c.offer;if(chance(.5))c.offer={who:pick(WHO),amt:roundTo(trueValue(c)*rnd(1.02,1.3),100)}}}
+  for(const c of S.room||[]){delete c.offer;if(chance(.5))c.offer={who:pick(WHO),amt:roundTo(trueValue(c)*rnd(1.15,1.5),100)}}}
 // ---- tycoon status: total profit
-export const TYCOON=[[5e6,'Bronze Tycoon'],[1e7,'Silver Tycoon'],[2.5e7,'Gold Tycoon']];
+export const TYCOON=[[5e6,'Bronze Tycoon'],[1e7,'Silver Tycoon'],[2.5e7,'Gold Tycoon'],[5e7,'Super Tycoon'],[1e8,'Ultra Tycoon']];
 // a trophy cup for each step, grey until you earn it
-const METAL=[['#e0a06a','#a8652f','#6e3d17'],['#f4f7fa','#b9c1cb','#737d89'],['#ffe58a','#e8b416','#97700a']];
+const METAL=[['#e0a06a','#a8652f','#6e3d17'],['#f4f7fa','#b9c1cb','#737d89'],['#ffe58a','#e8b416','#97700a'],['#c9ecff','#3aa9ee','#14679c'],['#ecd6ff','#a45cf0','#5b23a3']];
 export const cup=(i,won)=>{const[a,b,c]=won?METAL[i]:['#4a515a','#353b43','#23282e'];return`<svg viewBox="0 0 80 96" role="img" aria-label="${TYCOON[i][1]} trophy${won?'':', not earned yet'}"><path d="M21 15H8v8c0 11 8 18 18 19M59 15h13v8c0 11-8 18-18 19" fill="none" stroke="${b}" stroke-width="5"/><path d="M19 8h42v22c0 15-9 25-21 25S19 45 19 30z" fill="${b}"/><path d="M26 13h8v19c0 7 2 12 5 16-8-2-13-9-13-18z" fill="${a}"/><rect x="17" y="6" width="46" height="6" rx="2" fill="${a}"/><path d="M35 54h10l2 16H33z" fill="${c}"/><rect x="25" y="69" width="30" height="7" rx="2" fill="${b}"/><rect x="19" y="76" width="42" height="16" rx="3" fill="#2a2f36"/><rect x="28" y="80" width="24" height="8" rx="1" fill="${a}"/><path d="M40 18l3 6 6.5.8-4.800 4.5 1.3 6.5-6-3.3-6 3.3 1.3-6.5-4.800-4.5 6.5-.8z" fill="${won?'#fff':c}" opacity=".9"/></svg>`};
 export function tycoonCheck(net){const S=G.S;if(S.mode!=='career')return null;let got=null;
   while((S.tyc||0)<TYCOON.length&&net>=TYCOON[S.tyc||0][0]){got=TYCOON[S.tyc||0][1];S.tyc=(S.tyc||0)+1}return got}

@@ -19,7 +19,7 @@ export const JOBS=[
 {id:'inside',name:'Interior',view:'interior',comps:['interior'],txt:['Torn and filthy.','Worn seats and trim.','Deep clean.']}];
 const K=.8;                                             // shop pricing, tuned so a sensible buy makes money
 function price(c,k,x){const m=M(c),C=COMPS[k],r=45*m.lab,p=C.oem*(C.uni?Math.min(m.pm,4):m.pm);
-  return(x<45?p*.5+C.hNew*r:x<65?p*.26+C.hRep*r:p*.08+C.hRep*r*.4)*K*(1-.1*up('tools'))*(up('mechanic')?.9:1)}
+  return(x<45?p*.5+C.hNew*r:x<65?p*.26+C.hRep*r:p*.08+C.hRep*r*.4)*K*(1-.1*up('tools'))*(up('mechanic')?.9:1)*(G.S.ah?.crew.mech?.85:1)}
 export function fixList(c,get=seen(c)){const m=M(c),out=[];
   for(const j of JOBS){const ks=j.comps.filter(k=>k in c.comps&&get(k)<OK&&!G.S.jobs.some(x=>x.vid===c.id&&x.comp===k));if(!ks.length)continue;
     let n=ks.reduce((a,k)=>a+price(c,k,get(k)),0);if(j.id==='engine')n=Math.min(n,price(c,'engine',10)*1.35+(ks.includes('turbo')?price(c,'turbo',get('turbo')):0));

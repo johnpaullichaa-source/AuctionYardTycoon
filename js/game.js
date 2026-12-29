@@ -1,5 +1,6 @@
 import {parking} from './core.js';
 import * as P from './pro.js';
+import * as Ah from './house.js';
 // GAME FLOW: new games, modes, day cycle, staff, save and load
 import {G,rnd,ri,pick,chance,id,up,news,emit,aud,bays,staffMax,REP,repLevel} from './core.js';
 import {initMarket,tickMarket,randomEvent,newContract} from './market.js';
@@ -33,7 +34,7 @@ export function borrow(n){if(n>0){n=Math.min(n,loanMax()-G.S.loan);if(n<=0)retur
 export function nextDay(){const S=G.S;S.day++;
   const arrived=S.orders.filter(p=>p.due<=S.day);if(arrived.length){S.parts.push(...arrived);S.orders=S.orders.filter(p=>p.due>S.day);news(`${arrived.length} part${arrived.length>1?'s':''} arrived.`,'up')}
   workDay();
-  P.newDay(parking());
+  P.newDay(parking());Ah.newDay();
   tx('rent',-rent(),'Workshop rent and power',true);if(up('mechanic')&&!S.mechOff)tx('wages',-80,'Mechanic wages',true);const w=S.staff.reduce((a,s)=>a+s.wage,0);if(w)tx('wages',-w,'Staff wages',true);if(S.loan)tx('interest',-P.interest(),'Loan interest',true);
   for(const c of S.cars)if(c.rego&&S.day%30===0)c.rego--;
   tickMarket();if(S.mode==='career')randomEvent();
@@ -43,7 +44,7 @@ export function nextDay(){const S=G.S;S.day++;
   if(S.day%7===0)hirePool();
   S.worth.push(Math.round(S.cash-S.loan+S.cars.reduce((a,c)=>a+trueValue(c)*.92,0)));if(S.worth.length>120)S.worth.shift();
   checkEnd();save()}
-export function checkEnd(){const S=G.S;if(S.over||S.room?.length||S.ship?.length)return;const m=MODES[S.mode],broke=S.cash<1500&&!S.cars.length&&!S.trophies?.length;
+export function checkEnd(){const S=G.S;if(S.over||S.ah||S.room?.length||S.ship?.length)return;const m=MODES[S.mode],broke=S.cash<1500&&!S.cars.length&&!S.trophies?.length;
   if(S.mode==='bargain'){if(S.stats.sold>=m.cars||broke)finishMode()}
   else if(S.mode==='rescue'){if(S.stats.sold||broke)finishMode()}
   else if(S.mode==='race'){if(S.cash-S.loan>=m.target||broke)finishMode()}
