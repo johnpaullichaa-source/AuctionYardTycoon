@@ -37,7 +37,7 @@ export function makeCar(m,mean,faultP){const yr=ri(m.y0,m.y1),k=Math.max(800,m.k
   for(const c in known)app[c]=comps[c];
   if(!faults.includes('rust')&&!faults.includes('accident'))known.panels=1,known.interior=1;else known.interior=1;
   return{id:id(),m:m.id,year:yr,km:Math.round(k),color:BUNDLE[m.id]?.color||pick(m.exotic?COLOURS.filter(c=>c[0]!=='Champagne'):COLOURS)[1],rego:chance(.5)?ri(1,11):0,plate:pick(PL)+pick(PL)+pick(PL)+' '+ri(10,99)+pick(PL),comps,app,known,faults,hist:clamp(rnd(0,1)*(mean/65)),matching:chance(mean>55?.85:.6),paintOrig:chance(.5),dirt:clamp(1.15-mean/90+rnd(-.1,.2)),mods:{},cost:newCost(),seed:ri(1,1e6),work:0,before:null,bought:0}}
-export function pickModel(f){const pool=MODELS.filter(f);const w=pool.map(m=>[1,.8,.55,.34,.16,.06][m.rarity]*(BUNDLE[m.id]?3:1));let r=rnd(w.reduce((a,b)=>a+b,0));for(let i=0;i<pool.length;i++)if((r-=w[i])<=0)return pool[i];return pool[0]||MODEL.ba}
+export function pickModel(f){const pool=MODELS.filter(m=>!m.tags.includes('legend')&&f(m));const w=pool.map(m=>[1,.8,.55,.34,.16,.06][m.rarity]*(BUNDLE[m.id]?3:1));let r=rnd(w.reduce((a,b)=>a+b,0));for(let i=0;i<pool.length;i++)if((r-=w[i])<=0)return pool[i];return pool[0]||MODEL.ba}
 const inc=p=>(easy()?2:1)*step(p);
 const step=p=>p<5e3?100:p<2e4?250:p<6e4?500:p<15e4?1e3:p<5e5?5e3:p<2e6?1e4:5e4;
 export {inc};
@@ -57,7 +57,7 @@ export function fillYards(){const S=G.S;for(const y in YARDS){if(!yardOpen(y)||Y
   if(S.fx.rare){S.fx.rare=false;const m=pick(MODELS.filter(m=>m.rarity>=2&&m.value<Math.max(6e4,S.cash*1.6)&&m.cls!==10));const y=m.exotic&&yardOpen('exotic')?'exotic':m.tags.includes('jdm')?'import':'general';const l=makeLot(y,{model:m});l.rare=true;S.lots.unshift(l);news(`Rare find: a ${title(l.car)} just rolled into ${YARDS[y].name}.`,'up')}starter();legendLot()}
 // the legend: one rough, famous car. It keeps coming back until you have restored it.
 function legendLot(){const S=G.S;if(!P.showOpen()||S.legendDone||[...S.cars,...(S.trophies||[]),...(S.room||[]),...S.lots.map(l=>l.car)].some(c=>c.legend))return;
-  const l=makeLot('dream',{model:MODEL.torana,mean:22,fault:1});l.car.legend=true;l.legend=true;l.story='Bathurst history. Sat in a shed for thirty years.';
+  const l=makeLot('dream',{model:MODEL.r34ff,mean:22,fault:1});l.car.legend=true;l.legend=true;l.story='The famous movie car. Sat in a shed for twenty years.';
   const as=valueWith(l.car,k=>l.car.app[k]);l.price=l.start=roundTo(as*.4,inc(as));l.est=[roundTo(as*.9,100),roundTo(as*1.1,100)];S.lots.unshift(l);news('The legend car is up at the Dream car auction.','up')}
 export function orderImport(o){const S=G.S,ship=P.shipping(o.price);if(S.cash<o.price+ship)return{err:`You need ${aud(o.price+ship)}.`};
   const c=o.car;tx('purchase',-o.price,'Import: '+title(c));tx('fees',-ship,'Shipping: '+title(c));c.cost.purchase=o.price;c.cost.fee=ship;c.due=S.day+P.IMPORT_DAYS;(S.ship??=[]).push(c);S.offers.list=S.offers.list.filter(x=>x!==o);return{ok:1}}

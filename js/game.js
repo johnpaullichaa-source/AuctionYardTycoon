@@ -63,7 +63,7 @@ const slot=mode=>mode==='career'?KEY:KEY+'-challenge';
 export function save(){if(!G.S)return false;try{localStorage.setItem(slot(G.S.mode),pack());return true}catch{return false}}
 export function hasSave(ch){try{const s=JSON.parse(localStorage.getItem(ch?KEY+'-challenge':KEY));return s&&MODES[s.mode]&&!s.over?{day:s.day,cash:s.cash,mode:s.mode}:null}catch{return null}}
 const valid=s=>s&&s.v===1&&MODES[s.mode]&&Array.isArray(s.cars)&&s.market&&typeof s.cash==='number';
-function wake(s){G.S=s;s.lots=s.lots.filter(l=>l.yard!=='impound');s.lots.forEach(l=>{if(l.ends<Date.now()+6e4)l.ends=Date.now()+rnd(2,9)*6e4});return true}
+function wake(s){G.S=s;s.lots=s.lots.filter(l=>l.yard!=='impound'&&!(l.legend&&l.car.m==='torana'));s.lots.forEach(l=>{if(l.ends<Date.now()+6e4)l.ends=Date.now()+rnd(2,9)*6e4});return true}
 export function load(raw,ch){try{const s=raw||JSON.parse(localStorage.getItem(ch?KEY+'-challenge':KEY));return valid(s)?wake(s):false}catch{return false}}
 export const wipe=()=>{try{localStorage.removeItem(slot(G.S?.mode||'career'))}catch{}};
 export const exportCode=()=>btoa(unescape(encodeURIComponent(pack())));

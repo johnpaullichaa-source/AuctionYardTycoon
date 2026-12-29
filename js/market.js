@@ -4,7 +4,7 @@ import {MODELS} from './vehicles.js';
 import {COMPS,COMP_IDS} from './parts.js';
 export const TAGS={budget:'Budget cars',muscle:'Aussie muscle',jdm:'Japanese performance',ute:'Utes',diesel:'Diesels and 4WDs',truck:'Trucks',euro:'European',exotic:'Exotics',collector:'Collector cars'};
 export const initMarket=()=>{const m={},h={};for(const t in TAGS){m[t]={i:rnd(.94,1.07),t:0,days:0};h[t]=[m[t].i]}return{m,h,scarce:{}}};
-export const demand=m=>{const M=G.S.market;let s=0;for(const t of m.tags)s+=M.m[t].i;return s/m.tags.length*(M.scarce[m.id]>G.S.day?1.14:1)};
+export const demand=m=>{const M=G.S.market;let s=0;const tags=m.tags.filter(t=>M.m[t]);for(const t of tags)s+=M.m[t].i;return s/tags.length*(M.scarce[m.id]>G.S.day?1.14:1)};
 const EV=[
 ['jdm','Japanese performance cars are booming after a viral drift series.',.022],['muscle','Classic Australian muscle is climbing at every sale.',.02],['ute','Utes are hot: tradies are buying before the new rules.',.018],['diesel','Diesel demand is up as mining towns restock.',.018],['truck','Freight boom: truck prices are rising.',.02],['euro','Cheap finance is lifting European prices.',.016],['exotic','Exotic buyers are back with new money.',.018],['collector','Overseas collectors are chasing Australian-delivered cars.',.02],
 ['jdm','A run of fake imports has scared JDM buyers.',-.02],['euro','Repair-cost horror stories are hurting European prices.',-.018],['ute','A flood of ex-fleet utes has hit the market.',-.018],['exotic','A luxury tax rumour is cooling exotic prices.',-.018],['truck','A freight slowdown is pulling truck prices back.',-.018]];
@@ -20,5 +20,5 @@ export function randomEvent(){const S=G.S; if(!chance(.34))return;
   else if(r<.9)S.fx.rare=true;
   else emit('walkin');}
 export const TAGLIST=Object.keys(TAGS);
-export function newContract(){const S=G.S;const pool=MODELS.filter(m=>m.value<(repLevel()<5?9e4:4e5)&&m.rarity<4);const m=pick(pool),tag=pick(m.tags);
+export function newContract(){const S=G.S;const pool=MODELS.filter(m=>m.value<(repLevel()<5?9e4:4e5)&&m.rarity<4);const m=pick(pool),tag=pick(m.tags.filter(t=>TAGS[t]));
   const min=pick([78,84,90]);S.contracts.push({id:id(),tag,min,maxVal:m.value*1.6,prem:rnd(.12,.24),until:S.day+Math.round(rnd(18,35)),who:pick(['Harbour Hire','Outback Tours','Kim Tran','Coastal Couriers','Davo Brennan','Priya Nair','Red Dirt Mining','The Motor Museum'])})}
