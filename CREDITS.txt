@@ -1,5 +1,5 @@
 3D vehicle models from Sketchfab
-Licensed CC Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: textures and geometry compressed or simplified for phones, resized in game, and some repainted. The "-wrecked" files are modified copies with damage, rust, scratches and cracked glass added.
+Licensed CC Attribution 4.0 unless a line below says otherwise (NC = non-commercial use only; SA = modified copies keep the same licence). Licence: CC Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: textures and geometry compressed or simplified for phones, resized in game, and some repainted. The "-wrecked" files are modified copies with damage, rust, scratches and cracked glass added.
 
 BMW E30: "Low Poly Car - BMW E30 1985 White" by ROH3D (@roh3d) - https://sketchfab.com/3d-models/9dea494b447e442fafbddfc7eccbf158
 Camaro 1967: "1967_chevrolet_camaro_ss_350_coupe" by 007 (@tangwang920) - https://sketchfab.com/3d-models/c2f0824f0cd845dcbb128698b3a3c9b4
@@ -42,3 +42,15 @@ McLaren P1 by vecarz, CC BY 4.0: https://sketchfab.com/3d-models/mclaren-p1-wwwv
 Pagani Huayra R by vecarz, CC BY 4.0: https://sketchfab.com/3d-models/pagani-huayra-r-gt2-2022-wwwvecarzcom-dee0c9fd1ba344c8a39d1fdb6cba3f6d
 1995 Mitsubishi Eclipse Robocar by Ddiaz Design, CC BY 4.0: https://sketchfab.com/3d-models/1995-mitsubishi-eclipse-robocar-fast-furious-277e17565771475fae51629d94ad85a1
 Brian's R34 by DRIVER-FIRE, CC BY 4.0: https://sketchfab.com/3d-models/brians-r34-from-2-fast-2-furious-c424e4f18c9742d296920f069d139b45
+"2008 J's Racing Type S CFRP Ver.2 Honda S2000" by Ddiaz Design - https://sketchfab.com/3d-models/2008-js-racing-type-s-cfrp-ver2-honda-s2000-74b6738f201e4568a734ca042052446b - CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
+"2017 McLaren 720S" by OUTPISTON - https://sketchfab.com/3d-models/2017-mclaren-720s-56dff31093154a788f103fa39be90dc2 - CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
+"2021 Audi RS3 Sportback" by Ddiaz Design - https://sketchfab.com/3d-models/2021-audi-rs3-sportback-1b18ab388433438fabc3b0fd19b3f572 - CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
+"Audi A5 Sportback S Line - 2021" by Unn Interativa - https://sketchfab.com/3d-models/audi-a5-sportback-s-line-2021-aa9b8d495d324fa1adfe6eab519e21a9
+"Audi R8" by Randomness - https://sketchfab.com/3d-models/audi-r8-0e5c6feed3ff489093e33e686dd8f796
+"BMW E46 M3 'NightRyder' Sports Car" by BaseOptimal - https://sketchfab.com/3d-models/bmw-e46-m3-nightryder-sports-car-b28c766ffa714a1f9fc96392662e18a0
+"Lamborghini Urus 2018" by Kai Xiang - https://sketchfab.com/3d-models/lamborghini-urus-2018-32964087f5d24c3e90482724ddfc2fef
+"Nissan Skyline (R32) GT-R" by Lexyc16 - https://sketchfab.com/3d-models/nissan-skyline-r32-gt-r-8810e677eca543a6b840cf67dd064aa4 - CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/)
+"Porsche 911 GT3" by ChevroletSS - https://sketchfab.com/3d-models/porsche-911-gt3-78d5c47ab2554c2592b7e499179a0792
+"Tesla 2018 Model 3" by Ameer Studio - https://sketchfab.com/3d-models/tesla-2018-model-3-5ef9b845aaf44203b6d04e2c677e444f
+"Tesla Roadster 2020" by metarex.4d - https://sketchfab.com/3d-models/tesla-roadster-2020-1fbf29e297bd4a17ac39a00a378441d8
+"Toyota GR Supra" by thelightning - https://sketchfab.com/3d-models/toyota-gr-supra-9231f2d5e71a43dd87603dc0b339d99d

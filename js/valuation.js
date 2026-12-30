@@ -5,7 +5,8 @@ import {COMPS,COMP_IDS,CUSTOM,EXTERNAL} from './parts.js';
 import {demand} from './market.js';
 import {lemonFactor} from './hard.js';
 export const M=c=>MODEL[c.m];
-export const compsOf=m=>COMP_IDS.filter(c=>c!=='turbo'||m.turbo);
+const NOT_EV=['head','pistons','crank','timing','turbo','fuel','radiator','clutch','exhaust','starter'];
+export const compsOf=m=>COMP_IDS.filter(c=>(c!=='turbo'||m.turbo)&&!(m.ev&&NOT_EV.includes(c)));
 const loss=x=>1-Math.pow(clamp(x/86),1.25);
 export const seen=c=>k=>c.known[k]?c.comps[k]:c.app[k];           // what the player can actually see
 export const avg=(c,get=seen(c),list=compsOf(M(c)))=>list.reduce((a,k)=>a+get(k),0)/list.length;

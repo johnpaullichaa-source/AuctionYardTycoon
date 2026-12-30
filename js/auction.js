@@ -32,7 +32,7 @@ export function makeCar(m,mean,faultP){const yr=ri(m.y0,m.y1),k=Math.max(800,m.k
   for(const c of compsOf(m)){let v=clamp(mean+rnd(-20,20)+(chance(.12)?-22:0),6,99);
     if(!EXTERNAL.includes(c))v=Math.max(v,rnd(72,94));   // under the skin is sound unless the car has a real fault
     comps[c]=app[c]=Math.round(v)}
-  const faults=[];if(chance(faultP)){const pool=Object.keys(FAULTS).filter(f=>f!=='turbo'||m.turbo),n=chance(.28)?2:1;
+  const faults=[];if(chance(faultP)){const pool=Object.keys(FAULTS).filter(f=>(f!=='turbo'||m.turbo)&&Object.keys(FAULTS[f][1]).some(k=>k in comps)),n=chance(.28)?2:1;
     for(let i=0;i<n;i++){const f=pick(pool);if(faults.includes(f))continue;faults.push(f);for(const c in FAULTS[f][1])if(c in comps)comps[c]=Math.round(Math.min(comps[c],FAULTS[f][1][c]*rnd(.7,1.2)))}}
   for(const c of['paint','glass','lights','tyres','wheels'])known[c]=1;          // you can see these from the fence
   for(const c in known)app[c]=comps[c];
