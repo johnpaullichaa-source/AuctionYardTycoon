@@ -1,5 +1,5 @@
 // AUCTION HOUSE: bought with $50M after level 10. Your own sale floor, VIP orders and crew.
-import {G,rnd,pick,chance,id,aud,roundTo,news} from './core.js';
+import {G,rnd,pick,chance,id,aud,roundTo,news,repLevel} from './core.js';
 import {MODELS,MODEL} from './vehicles.js';
 import {BUNDLE} from './bundle.js';
 import {tx} from './finance.js';
@@ -29,5 +29,19 @@ export const wants=o=>o.m?`a ${MODEL[o.m].make} ${MODEL[o.m].model}`:`any ${o.ma
 export const fits=(o,c)=>o.m?c.m===o.m:M(c).make===o.make;
 export const offer=(o,c)=>roundTo(trueValue(c)*o.mult,100);
 export function newDay(){const S=G.S;if(!S.ah)return;S.ah.vip=S.ah.vip.filter(o=>o.until>=S.day);if(chance(.4))addOrder()}
-// bidders in your own rooms push harder than anywhere else
-export function heat(bidders,worth){for(const b of bidders){b.max=worth*rnd(1,1.45);b.heat=1}}
+// bidders in your own rooms push harder than anywhere else, and harder still on a themed night
+export function heat(bidders,worth,car){const k=matches(car)?THEME_PCT:1;for(const b of bidders){b.max=worth*rnd(1,1.45)*k;b.heat=1}}
+// ---- levels 11 to 15: climbed by selling cars through your auction house
+export const STEPS=[
+ {lv:12,sales:5,name:'Themed nights',txt:'Each day has a theme. Cars that match it draw bigger bids.'},
+ {lv:13,sales:12,name:'Selling for others',txt:'Owners ask you to auction their cars. You keep 15% of the price.'},
+ {lv:14,sales:25,name:'Melbourne branch',txt:'A new auction on the Auctions page with rarer cars.'},
+ {lv:15,sales:50,name:'Auction Legend',txt:'A special trophy, and the one-off gold Bugatti Chiron is up in Melbourne.'}];
+export const sales=()=>G.S.ah?.sales||0;
+export const level=()=>owned()?11+STEPS.filter(s=>sales()>=s.sales).length:repLevel();
+export const nextStep=()=>STEPS.find(s=>sales()<s.sales);
+export const countSale=()=>{if(owned())G.S.ah.sales=sales()+1};
+export const THEMES=[['Supercar Night',m=>m.exotic],['Japanese Night',m=>m.tags.includes('jdm')],['European Night',m=>m.tags.includes('euro')],['Aussie Night',m=>['Holden','Ford'].includes(m.make)]];
+export const THEME_PCT=1.15,COMMISSION=.15;
+export const theme=()=>level()>=12?THEMES[G.S.day%THEMES.length]:null;
+export const matches=c=>!!theme()?.[1](M(c));

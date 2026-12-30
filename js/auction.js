@@ -23,10 +23,11 @@ euro:{name:'European sale',rep:3,n:5,txt:'German, British and French metal.',f:m
 exotic:{name:'Supercar gala',rep:5,n:4,txt:'Wealthy collectors, high reserves, huge repair bills.',f:m=>m.exotic&&m.cls!==9,special:'prestige'},
 dream:{name:'Dream car auction',rep:9,n:3,txt:'The dearest cars in the country, and the toughest bidders.',f:m=>m.value>=4e5&&m.cls!==10,special:'dream',career:1},
 collector:{name:'Collector vault',rep:7,n:3,txt:'Limited production. Provenance matters.',f:m=>m.cls===9,special:'prestige'},
-prestige:{name:'Prestige auction',rep:4,n:6,txt:'Ferraris, Lamborghinis, Porsches and other luxury cars.',f:m=>m.cls!==9&&m.cls!==10&&m.value>=7e4,special:'prestige',career:1}};
+prestige:{name:'Prestige auction',rep:4,n:6,txt:'Ferraris, Lamborghinis, Porsches and other luxury cars.',f:m=>m.cls!==9&&m.cls!==10&&m.value>=7e4,special:'prestige',career:1},
+melb:{name:'Melbourne branch',rep:10,ah:14,n:4,txt:'Rarer cars, only for auction house owners.',f:m=>m.rarity>=3&&m.cls!==10&&!!BUNDLE[m.id],special:'melb',career:1}};
 export const specialOf=l=>YARDS[l.yard]?.special;
 const BODY={sedan:'sedan',csedan:'sedan',lux:'big luxury sedan',coupe:'coupe',ccoupe:'coupe',gt:'grand tourer',fastback:'coupe',hatch:'hatchback',chatch:'small hatchback',wagon:'wagon',suv:'4WD',boxsuv:'4WD',ute:'ute',dualcab:'dual cab ute',van:'van',super:'low sports car',wedge:'low sports car',midcoupe:'sports car',midroad:'convertible',roadster:'convertible'};
-export const yardOpen=y=>repLevel()>=YARDS[y].rep;
+export const yardOpen=y=>YARDS[y].ah?Ah.level()>=YARDS[y].ah:repLevel()>=YARDS[y].rep;
 const PL='ABCDEFGHJKLMNPRSTUVWXYZ';
 export function makeCar(m,mean,faultP){const yr=ri(m.y0,m.y1),k=Math.max(800,m.km*rnd(.45,1.6)),comps={},app={},known={};
   for(const c of compsOf(m)){let v=clamp(mean+rnd(-20,20)+(chance(.12)?-22:0),6,99);
@@ -55,11 +56,22 @@ function starter(){const S=G.S;if(S.cash>=3e4)return;const ok=l=>stopAt(l.car).g
   for(let i=0;i<150&&have<3;i++){const l=makeLot('general',{model:pickModel(m=>YARDS.general.f(m)&&m.value<Math.max(9e3,S.cash))});if(!ok(l))continue;l.starter=true;delete l.car.lemon;delete l.car.stolen;delete l.car.fake;   // rivals don't chase these as hard
     const k=S.lots.findIndex(x=>x.yard==='general'&&!x.live&&!x.rare&&!ok(x));if(k<0)S.lots.push(l);else S.lots[k]=l;have++}}
 export function fillYards(){const S=G.S;for(const y in YARDS){if(!yardOpen(y)||YARDS[y].career&&S.mode!=='career')continue;const n=YARDS[y].n-S.lots.filter(l=>l.yard===y).length;for(let i=0;i<n;i++)S.lots.push(makeLot(y))}
-  if(S.fx.rare){S.fx.rare=false;const m=pick(MODELS.filter(m=>m.rarity>=2&&m.value<Math.max(6e4,S.cash*1.6)&&m.cls!==10));const y=m.exotic&&yardOpen('exotic')?'exotic':m.tags.includes('jdm')?'import':'general';const l=makeLot(y,{model:m});l.rare=true;S.lots.unshift(l);news(`Rare find: a ${title(l.car)} just rolled into ${YARDS[y].name}.`,'up')}starter();legendLot()}
+  if(S.fx.rare){S.fx.rare=false;const m=pick(MODELS.filter(m=>m.rarity>=2&&m.value<Math.max(6e4,S.cash*1.6)&&m.cls!==10));const y=m.exotic&&yardOpen('exotic')?'exotic':m.tags.includes('jdm')?'import':'general';const l=makeLot(y,{model:m});l.rare=true;S.lots.unshift(l);news(`Rare find: a ${title(l.car)} just rolled into ${YARDS[y].name}.`,'up')}starter();legendLot();crownLot()}
 // the legend: one rough, famous car. It keeps coming back until you have restored it.
 function legendLot(){const S=G.S;if(!P.showOpen()||S.legendDone||[...S.cars,...(S.trophies||[]),...(S.room||[]),...(S.house||[]),...S.lots.map(l=>l.car)].some(c=>c.legend))return;
   const l=makeLot('dream',{model:MODEL.r34ff,mean:22,fault:1});l.car.legend=true;l.legend=true;l.story='The famous movie car. Sat in a shed for twenty years.';
   const as=valueWith(l.car,k=>l.car.app[k]);l.price=l.start=roundTo(as*.4,inc(as));l.est=[roundTo(as*.9,100),roundTo(as*1.1,100)];S.lots.unshift(l);news('The legend car is up at the Dream car auction.','up')}
+// level 15: the one-off gold Chiron. It keeps coming back until you win it.
+function crownLot(){const S=G.S;if(Ah.level()<15||S.crownDone)return;
+  if([...S.cars,...(S.trophies||[]),...(S.room||[]),...(S.house||[])].some(c=>c.crown)){S.crownDone=true;return}if(S.lots.some(l=>l.car.crown))return;
+  const l=makeLot('melb',{model:MODEL.chiron,mean:60,fault:1});l.car.crown=true;l.car.color='#c9a227';l.story='The only gold one ever made.';
+  const as=valueWith(l.car,k=>l.car.app[k]);l.price=l.start=roundTo(as*.45,inc(as));l.est=[roundTo(as*.9,100),roundTo(as*1.1,100)];S.lots.unshift(l);news('The gold Chiron is up at the Melbourne branch.','up')}
+// level 13: owners who want you to auction their car. Two a day.
+export function consignments(){const S=G.S;if(Ah.level()<13)return[];
+  if(S.ah.cday!==S.day){const who=['Ms Haddad','Mr Khoury','Dr Mansour','Mrs Al-Farsi','Sheikh Rashid','Mr Nasser','Ms Saab'].sort(()=>rnd()-.5);S.ah.cday=S.day;
+    S.ah.consign=[0,1].map(i=>{const c=makeLot('prestige',{model:pickModel(m=>!!BUNDLE[m.id]&&m.value>=1e5&&m.cls!==10),mean:88,fault:0}).car;delete c.lemon;delete c.stolen;delete c.fake;
+      return{id:id(),who:who[i],car:c,reserve:roundTo(trueValue(c)*rnd(.95,1.15),100)}})}
+  return S.ah.consign}
 export function orderImport(o){const S=G.S,ship=P.shipping(o.price);if(S.cash<o.price+ship)return{err:`You need ${aud(o.price+ship)}.`};
   const c=o.car;tx('purchase',-o.price,'Import: '+title(c));tx('fees',-ship,'Shipping: '+title(c));c.cost.purchase=o.price;c.cost.fee=ship;c.due=S.day+P.IMPORT_DAYS;(S.ship??=[]).push(c);S.offers.list=S.offers.list.filter(x=>x!==o);return{ok:1}}
 export function importOffers(){const S=G.S;if(S.offers?.day!==S.day)S.offers={day:S.day,list:[0,1,2].map(()=>{const m=pickModel(m=>(m.tags.includes('jdm')||['Chevrolet','Dodge','Pontiac'].includes(m.make)||m.model.includes('Mustang'))&&m.value>=4e4),c=makeCar(m,rnd(55,80),.2);
@@ -85,7 +97,7 @@ export const maxBid=()=>{let p=Math.min(bidLimit(),(G.S.cash-150)/1.025);return 
 export function openSale(l,mode='buy',reserve=0){const knew=l.car.lemonKnown,knewFake=l.car.fakeKnown;if(mode!=='sell')l.car.lemonKnown=l.car.fakeKnown=false;   // the room has not done your homework
   const as=mode==='sell'?trueValue(l.car):valueWith(l.car,k=>l.car.app[k]),worth=mode==='sell'?as:l.mystery?l.guess:Math.max(as*.8+trueValue(l.car)*.2,easy()?goodUpTo(l.car)*EDGE:0);
   l.live=true;const bidders=makeBidders(l,worth,mode);
-  if(mode==='sell'&&l.yard==='house')Ah.heat(bidders,worth);
+  if(mode==='sell'&&l.yard==='house')Ah.heat(bidders,worth,l.car);
   if(mode!=='sell'&&!l.starter&&!l.mystery&&H.hard()){if(H.favourite()===M(l.car).body)for(const b of bidders)b.max*=1.07;   // they know what you like
     if(chance(.4)){const b=pick(bidders),cap=goodUpTo(l.car)*rnd(.92,1.08);if(b.max<cap){b.max=cap;b.push=true}}}   // and someone runs you up
   if(mode!=='sell'&&!l.starter&&!l.mystery)P.joinBidding(bidders,goodUpTo(l.car));
