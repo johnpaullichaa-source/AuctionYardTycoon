@@ -67,7 +67,9 @@ const appearance=c=>({...c.comps,dirt:c.dirt});
 // model key: the car's id, plus "!" for its wrecked copy
 const variant=(c,v)=>BUNDLE[c.m]?.wreck&&!models.get(c.m)?.custom&&(v?.panels??c.comps.panels)<65?c.m+'!':c.m;
 export function show(c,o={}){if(!R)return;const v=o.state||appearance(c),m=variant(c,v),k=c.id+JSON.stringify([c.mods,c.color,m,!!c.hidden]);
-  if(cur?.k!==k||o.force){if(car){scene.remove(car);car.userData.dispose()}const src=models.has(m)?m:models.has(c.m)?c.m:null;car=c.hidden?covered(c):src?importedCar(c,src):buildCar(c);scene.add(car);const from=o.animate?{...(o.from||cur?.v||v)}:null;cur={k,c,v:{...v}};if(wanted(m))need(m).then(()=>{if(cur?.k===k&&models.has(m))show(c,{...o,animate:false,force:true,view})});if(m!==c.m&&wanted(c.m))need(c.m);tween=from?{a:from,b:{...v},t:0,d:o.ms||1800}:null;car.userData.look(from||v);const s=car.userData.s;room.blob.scale.set(((s.tl2?s.nz-s.tl2:s.L)+.5),s.W+.5,1);room.blob.position.x=s.tl2?(s.nz+s.tl2)/2:(s.nz+s.tl)/2;setView(o.view||'threeq',true)}
+  if(cur?.k!==k||o.force){if(car){scene.remove(car);car.userData.dispose()}const src=models.has(m)?m:models.has(c.m)?c.m:null;car=c.hidden?covered(c):src?importedCar(c,src):buildCar(c);scene.add(car);
+    // never flash the simple stand-in shape while the real model is still downloading
+    const wait=!c.hidden&&!src&&wanted(m);car.visible=room.blob.visible=!wait;const from=o.animate?{...(o.from||cur?.v||v)}:null;cur={k,c,v:{...v}};if(wanted(m))need(m).then(()=>{if(cur?.k!==k)return;if(models.has(m))show(c,{...o,animate:false,force:true,view});else car.visible=room.blob.visible=true});if(m!==c.m&&wanted(c.m))need(c.m);tween=from?{a:from,b:{...v},t:0,d:o.ms||1800}:null;car.userData.look(from||v);const s=car.userData.s;room.blob.scale.set(((s.tl2?s.nz-s.tl2:s.L)+.5),s.W+.5,1);room.blob.position.x=s.tl2?(s.nz+s.tl2)/2:(s.nz+s.tl)/2;setView(o.view||'threeq',true)}
   else if(o.animate){tween={a:{...(o.from||cur.v)},b:{...v},t:0,d:o.ms||1800};cur.v={...v};car.userData.look(tween.a)}else{tween=null;cur.v={...v};car.userData.look(v)}}
 export function peek(v){if(car)car.userData.look(v)}
 const portrait=()=>cam.aspect<1.15;
